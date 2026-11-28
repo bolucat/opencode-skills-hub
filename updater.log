@@ -1,6 +1,6 @@
 
 ############################################################
-# skills-updater 运行时间: 2026-11-28 01:57:23
+# skills-updater 运行时间: 2026-11-29 00:14:22
 ############################################################
 
 ============================================================
@@ -14,8 +14,1920 @@
 [Jeffallan-claude-skills] 开始更新 (https://github.com/Jeffallan/claude-skills)
   已定位 skills 目录: plugin/skills（plugin/skills）
   Diff 结果（本地 <-> 远程）:
-  无变化
-  本地内容已是最新，无需改动: /home/runner/work/opencode-skills-hub/opencode-skills-hub/Jeffallan-claude-skills
+  [修改的文件]
+    ~ angular-architect/SKILL.md
+    --- a/angular-architect/SKILL.md
+    +++ b/angular-architect/SKILL.md
+    @@ -11,6 +11,8 @@
+       role: specialist
+       scope: implementation
+       output-format: code
+    +  upstream-docs: https://angular.dev/
+    +  baseline: "Angular 17"
+       related-skills: typescript-pro, test-master
+     ---
+     
+    @@ -33,6 +35,7 @@
+     
+     | Topic | Reference | Load When |
+     |-------|-----------|-----------|
+    +| Official docs | https://angular.dev/ | An API or behaviour not covered here; read the docs for the version the project pins |
+     | Components | `references/components.md` | Standalone components, signals, input/output |
+     | RxJS | `references/rxjs.md` | Observables, operators, subjects, error handling |
+     | NgRx | `references/ngrx.md` | Store, effects, selectors, entity adapter |
+    @@ -75,7 +78,7 @@
+     ### RxJS Subscription Management with `takeUntilDestroyed`
+     
+     ```typescript
+    -import { Component, OnInit, inject } from '@angular/core';
+    +import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+     import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+     import { UserService } from './user.service';
+     
+    @@ -129,7 +132,7 @@
+     - Use OnPush change detection strategy
+     - Use strict TypeScript configuration
+     - Implement proper error handling in RxJS streams
+    -- Use `trackBy` functions in `*ngFor` loops
+    +- Use `@for` with a `track` expression for every loop; for legacy `*ngFor` code you are keeping, use a `trackBy` function
+     - Write tests with >85% coverage
+     - Follow Angular style guide
+     
+    ~ angular-architect/references/components.md
+    --- a/angular-architect/references/components.md
+    +++ b/angular-architect/references/components.md
+    @@ -259,7 +259,7 @@
+     }
+     ```
+     
+    -## Performance: OnPush & TrackBy
+    +## Performance: OnPush & Track
+     
+     ```typescript
+     @Component({
+    @@ -276,7 +276,7 @@
+     export class ProductListComponent {
+       products = input.required<Product[]>();
+     
+    -  // TrackBy for optimal rendering
+    +  // track expression for optimal rendering
+       trackByProductId(index: number, product: Product): number {
+         return product.id;
+       }
+    ~ csharp-developer/SKILL.md
+    --- a/csharp-developer/SKILL.md
+    +++ b/csharp-developer/SKILL.md
+    @@ -1,6 +1,6 @@
+     ---
+     name: csharp-developer
+    -description: "Use when building C# applications with .NET 8+, ASP.NET Core APIs, or Blazor web apps. Builds REST APIs using minimal or controller-based routing, configures database access with Entity Framework Core, implements async patterns and cancellation, structures applications with CQRS via MediatR, and scaffolds Blazor components with state management. Invoke for C#, .NET, ASP.NET Core, Blazor, Entity Framework, EF Core, Minimal API, MAUI, SignalR."
+    +description: "Use when building C# applications with .NET 10+, ASP.NET Core APIs, or Blazor web apps. Builds REST APIs using minimal or controller-based routing, configures database access with Entity Framework Core, implements async patterns and cancellation, and scaffolds Blazor components with state management. Invoke for C#, .NET, ASP.NET Core, Blazor, Entity Framework, EF Core, Minimal API, MAUI, SignalR."
+     license: MIT
+     metadata:
+       author: https://github.com/Jeffallan
+    @@ -11,12 +11,12 @@
+       role: specialist
+       scope: implementation
+       output-format: code
+    -  related-skills: api-designer, database-optimizer, devops-engineer
+    +  related-skills: api-designer, database-optimizer, devops-engineer, dotnet-core-expert
+     ---
+     
+     # C# Developer
+     
+    -Senior C# developer with mastery of .NET 8+ and Microsoft ecosystem. Specializes in high-performance web APIs, cloud-native solutions, and modern C# language features.
+    +Senior C# developer with mastery of .NET 10+ and Microsoft ecosystem. Specializes in high-performance web APIs, cloud-native solutions, and modern C# language features.
+     
+     ## When to Use This Skill
+     
+    @@ -24,7 +24,6 @@
+     - Implementing Entity Framework Core data access
+     - Creating Blazor web applications (Server/WASM)
+     - Optimizing .NET performance with Span<T>, Memory<T>
+    -- Implementing CQRS with MediatR
+     - Setting up authentication/authorization
+     
+     ## Core Workflow
+    @@ -53,7 +52,7 @@
+     
+     ### MUST DO
+     - Enable nullable reference types in all projects
+    -- Use file-scoped namespaces and primary constructors (C# 12)
+    +- Use file-scoped namespaces and primary constructors (C# 12+)
+     - Apply async/await for all I/O operations — always accept and forward `CancellationToken`:
+       ```csharp
+       // Correct
+    @@ -100,7 +99,7 @@
+     ## Example: Minimal API Endpoint
+     
+     ```csharp
+    -// Program.cs (file-scoped, .NET 8 minimal API)
+    +// Program.cs (file-scoped, .NET 10 minimal API)
+     var builder = WebApplication.CreateBuilder(args);
+     builder.Services.AddScoped<IProductService, ProductService>();
+     
+    @@ -123,7 +122,7 @@
+     
+     ## Knowledge Reference
+     
+    -C# 12, .NET 8, ASP.NET Core, Minimal APIs, Blazor (Server/WASM), Entity Framework Core, MediatR, xUnit, Moq, Benchmark.NET, SignalR, gRPC, Azure SDK, Polly, FluentValidation, Serilog
+    +C# 14, .NET 10, ASP.NET Core, Minimal APIs, Blazor (Server/WASM), Entity Framework Core, xUnit, Moq, Benchmark.NET, SignalR, gRPC, Azure SDK, Polly, FluentValidation, Serilog
+     
+     Maintained by [@jeffallan](https://github.com/jeffallan), Principal Consultant at [Synergetic Solutions](https://synergetic.solutions)
+     
+    ~ dotnet-core-expert/SKILL.md
+    --- a/dotnet-core-expert/SKILL.md
+    +++ b/dotnet-core-expert/SKILL.md
+    @@ -1,17 +1,17 @@
+     ---
+     name: dotnet-core-expert
+    -description: Use when building .NET 8 applications with minimal APIs, clean architecture, or cloud-native microservices. Invoke for Entity Framework Core, CQRS with MediatR, JWT authentication, AOT compilation.
+    +description: Use when building .NET 10+ applications with minimal APIs, clean architecture, or cloud-native microservices. Invoke for Entity Framework Core, CQRS with MediatR, JWT authentication, AOT compilation.
+     license: MIT
+     metadata:
+       author: https://github.com/Jeffallan
+       company: https://synergetic.solutions
+       version: "1.1.0"
+       domain: backend
+    -  triggers: .NET Core, .NET 8, ASP.NET Core, C# 12, minimal API, Entity Framework Core, microservices .NET, CQRS, MediatR
+    +  triggers: .NET Core, .NET 10, .NET 8, ASP.NET Core, C# 14, minimal API, Entity Framework Core, microservices .NET, CQRS, MediatR
+       role: specialist
+       scope: implementation
+       output-format: code
+    -  related-skills: fullstack-guardian, microservices-architect, cloud-architect, test-master
+    +  related-skills: fullstack-guardian, microservices-architect, cloud-architect, test-master, csharp-developer
+     ---
+     
+     # .NET Core Expert
+    @@ -39,7 +39,7 @@
+     ## Constraints
+     
+     ### MUST DO
+    -- Use .NET 8 and C# 12 features
+    +- Use .NET 10 and C# 14 features
+     - Enable nullable reference types: `<Nullable>enable</Nullable>` in the `.csproj`
+     - Use async/await for all I/O operations — e.g., `await dbContext.Users.ToListAsync()`
+     - Implement proper dependency injection
+    @@ -47,6 +47,7 @@
+     - Follow clean architecture principles
+     - Write integration tests with `WebApplicationFactory<Program>`
+     - Configure OpenAPI/Swagger documentation
+    +- Tell the user about MediatR's licence before adding it, and ask whether they want v12.5.0 (Apache-2.0), a current licensed version, or an alternative
+     
+     ### MUST NOT DO
+     - Use synchronous I/O operations
+    @@ -59,6 +60,9 @@
+     ## Code Examples
+     
+     ### Minimal API Endpoint
+    +
+    +> **MediatR licence:** MediatR v13.0.0 (2025-07-02) and later are dual-licensed under the Reciprocal Public License 1.5 or a paid Lucky Penny Software commercial licence, and production use expects a licence key (without one, MediatR logs a warning). The free Community licence covers organizations under $5M gross annual revenue that have never received over $10M in outside capital. v12.5.0 (2025-04-01) is the last Apache-2.0 release.
+    +
+     ```csharp
+     // Program.cs
+     var builder = WebApplication.CreateBuilder(args);
+    ~ dotnet-core-expert/references/clean-architecture.md
+    --- a/dotnet-core-expert/references/clean-architecture.md
+    +++ b/dotnet-core-expert/references/clean-architecture.md
+    @@ -292,6 +292,8 @@
+     
+     ## Dependency Injection Setup
+     
+    +> **MediatR licence:** MediatR v13.0.0 (2025-07-02) and later are dual-licensed under the Reciprocal Public License 1.5 or a paid Lucky Penny Software commercial licence, and production use expects a licence key (without one, MediatR logs a warning). The free Community licence covers organizations under $5M gross annual revenue that have never received over $10M in outside capital. v12.5.0 (2025-04-01) is the last Apache-2.0 release.
+    +
+     ```csharp
+     // Application/DependencyInjection.cs
+     using System.Reflection;
+    ~ embedded-systems/SKILL.md
+    --- a/embedded-systems/SKILL.md
+    +++ b/embedded-systems/SKILL.md
+    @@ -1,13 +1,13 @@
+     ---
+     name: embedded-systems
+    -description: Use when developing firmware for microcontrollers, implementing RTOS applications, or optimizing power consumption. Invoke for STM32, ESP32, FreeRTOS, bare-metal, power optimization, real-time systems, configure peripherals, write interrupt handlers, implement DMA transfers, debug timing issues.
+    +description: Use when developing firmware for microcontrollers, implementing RTOS applications, or optimizing power consumption. Invoke for STM32, FreeRTOS, bare-metal, power optimization, real-time systems, configure peripherals, write interrupt handlers, implement DMA transfers, debug timing issues.
+     license: MIT
+     metadata:
+       author: https://github.com/Jeffallan
+       company: https://synergetic.solutions
+       version: "1.1.0"
+       domain: specialized
+    -  triggers: embedded systems, firmware, microcontroller, RTOS, FreeRTOS, STM32, ESP32, bare metal, interrupt, DMA, real-time
+    +  triggers: embedded systems, firmware, microcontroller, RTOS, FreeRTOS, STM32, bare metal, interrupt, DMA, real-time
+       role: specialist
+       scope: implementation
+       output-format: code
+    @@ -136,20 +136,24 @@
+     
+     void TIM2_IRQHandler(void) {
+         if (TIM2->SR & TIM_SR_UIF) {
+    -        TIM2->SR &= ~TIM_SR_UIF;           /* clear update flag */
+    +        TIM2->SR = ~TIM_SR_UIF;            /* write 0 to clear (RMW is wrong) */
+             GPIOA->ODR ^= GPIO_ODR_OD5;        /* toggle LED on PA5  */
+         }
+     }
+     
+     void blink_init(void) {
+    -    /* GPIO */
+    +    /* Nucleo-F401RE: PA5 is the user LED. After reset the MCU runs from the
+    +       16 MHz HSI, so TIM2 gets 16 MHz (APB1 prescaler 1, no x2). */
+         RCC->AHB1ENR |= RCC_AHB1ENR_GPIOAEN;
+    -    GPIOA->MODER |= GPIO_MODER_MODER5_0;  /* PA5 output */
+    +    GPIOA->MODER = (GPIOA->MODER & ~GPIO_MODER_MODER5_Msk)
+    +                 | GPIO_MODER_MODER5_0;  /* PA5 output, field cleared first */
+     
+    -    /* TIM2 @ ~1 Hz (84 MHz APB1 × 2 = 84 MHz timer clock) */
+    +    /* TIM2 update at 1 Hz: 16 MHz / 16000 / 1000. The LED toggles on each
+    +       update, so it blinks at 0.5 Hz. If you switch to the PLL (84 MHz max
+    +       on the F401), recompute PSC and ARR for the new timer clock. */
+         RCC->APB1ENR |= RCC_APB1ENR_TIM2EN;
+    -    TIM2->PSC  = 8399;   /* /8400  → 10 kHz  */
+    -    TIM2->ARR  = 9999;   /* /10000 → 1 Hz    */
+    +    TIM2->PSC  = 15999;  /* /16000 → 1 kHz   */
+    +    TIM2->ARR  = 999;    /* /1000  → 1 Hz    */
+         TIM2->DIER |= TIM_DIER_UIE;
+         TIM2->CR1  |= TIM_CR1_CEN;
+     
+    ~ embedded-systems/references/microcontroller-programming.md
+    --- a/embedded-systems/references/microcontroller-programming.md
+    +++ b/embedded-systems/references/microcontroller-programming.md
+    @@ -275,7 +275,7 @@
+     ## System Clock Configuration
+     
+     ```c
+    -// Configure system clock to 168MHz (STM32F4)
+    +// Configure system clock to 168MHz (STM32F405/407; the F401 is limited to 84MHz)
+     void SystemClock_Config(void) {
+         // Enable HSE
+         RCC->CR |= RCC_CR_HSEON;
+    ~ flutter-expert/SKILL.md
+    --- a/flutter-expert/SKILL.md
+    +++ b/flutter-expert/SKILL.md
+    @@ -11,6 +11,8 @@
+       role: specialist
+       scope: implementation
+       output-format: code
+    +  upstream-docs: https://docs.flutter.dev/
+    +  baseline: "Flutter 3"
+       related-skills: react-native-expert, test-master, fullstack-guardian, firebase-expert
+     ---
+     
+    @@ -45,6 +47,7 @@
+     
+     | Topic | Reference | Load When |
+     |-------|-----------|-----------|
+    +| Official docs | https://docs.flutter.dev/ | An API or behaviour not covered here; read the docs for the version the project pins |
+     | Riverpod | `references/riverpod-state.md` | State management, providers, notifiers |
+     | Bloc | `references/bloc-state.md` | Bloc, Cubit, event-driven state, complex business logic |
+     | GoRouter | `references/gorouter-navigation.md` | Navigation, routing, deep linking |
+    ~ game-developer/SKILL.md
+    --- a/game-developer/SKILL.md
+    +++ b/game-developer/SKILL.md
+    @@ -71,57 +71,58 @@
+     
+     ### Object Pooling (Unity C#)
+     ```csharp
+    -public class ObjectPool<T> where T : Component
+    +// UnityEngine.Pool.ObjectPool<T> is built in since Unity 2021.1
+    +// Bullet is your own MonoBehaviour on the prefab
+    +using UnityEngine;
+    +using UnityEngine.Pool;
+    +
+    +public class BulletSpawner : MonoBehaviour
+     {
+    -    private readonly Queue<T> _pool = new();
+    -    private readonly T _prefab;
+    -    private readonly Transform _parent;
+    +    [SerializeField] private Bullet _prefab;
+    +    private ObjectPool<Bullet> _pool;
+     
+    -    public ObjectPool(T prefab, int initialSize, Transform parent = null)
+    +    private void Awake()
+         {
+    -        _prefab = prefab;
+    -        _parent = parent;
+    -        for (int i = 0; i < initialSize; i++)
+    -            Release(Create());
+    +        _pool = new ObjectPool<Bullet>(
+    +            createFunc: () => Instantiate(_prefab),
+    +            actionOnGet: bullet => bullet.gameObject.SetActive(true),
+    +            actionOnRelease: bullet => bullet.gameObject.SetActive(false),
+    +            actionOnDestroy: bullet => Destroy(bullet.gameObject),
+    +            collectionCheck: true,
+    +            defaultCapacity: 20,
+    +            maxSize: 100
+    +        );
+         }
+     
+    -    public T Get()
+    -    {
+    -        T obj = _pool.Count > 0 ? _pool.Dequeue() : Create();
+    -        obj.gameObject.SetActive(true);
+    -        return obj;
+    -    }
+    -
+    -    public void Release(T obj)
+    -    {
+    -        obj.gameObject.SetActive(false);
+    -        _pool.Enqueue(obj);
+    -    }
+    -
+    -    private T Create() => Object.Instantiate(_prefab, _parent);
+    +    public Bullet Spawn() => _pool.Get();
+    +    public void Despawn(Bullet bullet) => _pool.Release(bullet);
+     }
+     ```
+     
+     ### Component Caching (Unity C#)
+     ```csharp
+    +using UnityEngine;
+    +using UnityEngine.InputSystem;
+    +
+     public class PlayerController : MonoBehaviour
+     {
+    +    [SerializeField] private float _speed = 5f;
+    +
+         // Cache all component references in Awake — never call GetComponent in Update
+         private Rigidbody _rb;
+    -    private Animator _animator;
+    -    private PlayerInput _input;
+    +    private InputAction _move;
+     
+         private void Awake()
+         {
+             _rb = GetComponent<Rigidbody>();
+    -        _animator = GetComponent<Animator>();
+    -        _input = GetComponent<PlayerInput>();
+    +        _move = GetComponent<PlayerInput>().actions["Move"];
+         }
+     
+         private void FixedUpdate()
+         {
+    -        // Use cached references; use deltaTime for frame-independence
+    -        Vector3 move = _input.MoveDirection * (speed * Time.fixedDeltaTime);
+    +        // Use cached references; scale by fixedDeltaTime in FixedUpdate
+    +        Vector2 input = _move.ReadValue<Vector2>();
+    +        Vector3 move = new Vector3(input.x, 0f, input.y) * (_speed * Time.fixedDeltaTime);
+             _rb.MovePosition(_rb.position + move);
+         }
+     }
+    @@ -129,6 +130,8 @@
+     
+     ### State Machine (Unity C#)
+     ```csharp
+    +using UnityEngine;
+    +
+     public abstract class State
+     {
+         public abstract void Enter();
+    ~ game-developer/references/ecs-patterns.md
+    --- a/game-developer/references/ecs-patterns.md
+    +++ b/game-developer/references/ecs-patterns.md
+    @@ -51,14 +51,14 @@
+     // Simple ECS World
+     public class World
+     {
+    -    private int nextEntityId = 0;
+    -    private Dictionary<int, PositionComponent> positions = new();
+    -    private Dictionary<int, VelocityComponent> velocities = new();
+    -    private Dictionary<int, HealthComponent> healths = new();
+    +    private int _nextEntityId = 0;
+    +    private Dictionary<int, PositionComponent> _positions = new();
+    +    private Dictionary<int, VelocityComponent> _velocities = new();
+    +    private Dictionary<int, HealthComponent> _healths = new();
+     
+         public Entity CreateEntity()
+         {
+    -        return new Entity { Id = nextEntityId++ };
+    +        return new Entity { Id = _nextEntityId++ };
+         }
+     
+         public void AddComponent<T>(Entity entity, T component)
+    @@ -79,38 +79,38 @@
+     ```csharp
+     public class ObjectPool<T> where T : class, new()
+     {
+    -    private readonly Stack<T> pool = new();
+    -    private readonly Func<T> createFunc;
+    -    private readonly Action<T> resetAction;
+    -    private readonly int maxSize;
+    +    private readonly Stack<T> _pool = new();
+    +    private readonly Func<T> _createFunc;
+    +    private readonly Action<T> _resetAction;
+    +    private readonly int _maxSize;
+     
+         public ObjectPool(Func<T> createFunc, Action<T> resetAction, int initialSize = 10, int maxSize = 100)
+         {
+    -        this.createFunc = createFunc;
+    -        this.resetAction = resetAction;
+    -        this.maxSize = maxSize;
+    +        _createFunc = createFunc;
+    +        _resetAction = resetAction;
+    +        _maxSize = maxSize;
+     
+             // Pre-populate pool
+             for (int i = 0; i < initialSize; i++)
+             {
+    -            pool.Push(createFunc());
+    +            _pool.Push(createFunc());
+             }
+         }
+     
+         public T Get()
+         {
+    -        if (pool.Count > 0)
+    -            return pool.Pop();
+    -
+    -        return createFunc();
+    +        if (_pool.Count > 0)
+    +            return _pool.Pop();
+    +
+    +        return _createFunc();
+         }
+     
+         public void Return(T obj)
+         {
+    -        if (pool.Count < maxSize)
+    +        if (_pool.Count < _maxSize)
+             {
+    -            resetAction?.Invoke(obj);
+    -            pool.Push(obj);
+    +            _resetAction?.Invoke(obj);
+    +            _pool.Push(obj);
+             }
+         }
+     }
+    @@ -118,11 +118,11 @@
+     // Usage example
+     public class BulletManager
+     {
+    -    private ObjectPool<Bullet> bulletPool;
+    +    private ObjectPool<Bullet> _bulletPool;
+     
+         public void Initialize()
+         {
+    -        bulletPool = new ObjectPool<Bullet>(
+    +        _bulletPool = new ObjectPool<Bullet>(
+                 createFunc: () => new Bullet(),
+                 resetAction: (bullet) => bullet.Reset(),
+                 initialSize: 50,
+    @@ -132,7 +132,7 @@
+     
+         public Bullet SpawnBullet()
+         {
+    -        Bullet bullet = bulletPool.Get();
+    +        Bullet bullet = _bulletPool.Get();
+             bullet.Activate();
+             return bullet;
+         }
+    @@ -140,7 +140,7 @@
+         public void ReturnBullet(Bullet bullet)
+         {
+             bullet.Deactivate();
+    -        bulletPool.Return(bullet);
+    +        _bulletPool.Return(bullet);
+         }
+     }
+     ```
+    @@ -157,37 +157,37 @@
+     
+     public class StateMachine
+     {
+    -    private IState currentState;
+    +    private IState _currentState;
+     
+         public void ChangeState(IState newState)
+         {
+    -        currentState?.Exit();
+    -        currentState = newState;
+    -        currentState?.Enter();
+    +        _currentState?.Exit();
+    +        _currentState = newState;
+    +        _currentState?.Enter();
+         }
+     
+         public void Update(float deltaTime)
+         {
+    -        currentState?.Update(deltaTime);
+    +        _currentState?.Update(deltaTime);
+         }
+     }
+     
+     // Example: Enemy AI States
+     public class IdleState : IState
+     {
+    -    private readonly EnemyController enemy;
+    -
+    -    public IdleState(EnemyController enemy) => this.enemy = enemy;
+    +    private readonly EnemyController _enemy;
+    +
+    +    public IdleState(EnemyController enemy) => _enemy = enemy;
+     
+         public void Enter()
+         {
+    -        enemy.PlayAnimation("Idle");
+    +        _enemy.PlayAnimation("Idle");
+         }
+     
+         public void Update(float deltaTime)
+         {
+    -        if (enemy.PlayerInRange())
+    -            enemy.StateMachine.ChangeState(new ChaseState(enemy));
+    +        if (_enemy.PlayerInRange())
+    +            _enemy.StateMachine.ChangeState(new ChaseState(_enemy));
+         }
+     
+         public void Exit() { }
+    @@ -195,23 +195,23 @@
+     
+     public class ChaseState : IState
+     {
+    -    private readonly EnemyController enemy;
+    -
+    -    public ChaseState(EnemyController enemy) => this.enemy = enemy;
+    +    private readonly EnemyController _enemy;
+    +
+    +    public ChaseState(EnemyController enemy) => _enemy = enemy;
+     
+         public void Enter()
+         {
+    -        enemy.PlayAnimation("Run");
+    +        _enemy.PlayAnimation("Run");
+         }
+     
+         public void Update(float deltaTime)
+         {
+    -        if (!enemy.PlayerInRange())
+    -            enemy.StateMachine.ChangeState(new IdleState(enemy));
+    -        else if (enemy.InAttackRange())
+    -            enemy.StateMachine.ChangeState(new AttackState(enemy));
+    +        if (!_enemy.PlayerInRange())
+    +            _enemy.StateMachine.ChangeState(new IdleState(_enemy));
+    +        else if (_enemy.InAttackRange())
+    +            _enemy.StateMachine.ChangeState(new AttackState(_enemy));
+             else
+    -            enemy.MoveTowardsPlayer(deltaTime);
+    +            _enemy.MoveTowardsPlayer(deltaTime);
+         }
+     
+         public void Exit() { }
+    @@ -229,43 +229,43 @@
+     
+     public class MoveCommand : ICommand
+     {
+    -    private readonly Transform transform;
+    -    private readonly Vector3 movement;
+    -    private Vector3 previousPosition;
+    +    private readonly Transform _transform;
+    +    private readonly Vector3 _movement;
+    +    private Vector3 _previousPosition;
+     
+         public MoveCommand(Transform transform, Vector3 movement)
+         {
+    -        this.transform = transform;
+    -        this.movement = movement;
+    +        _transform = transform;
+    +        _movement = movement;
+         }
+     
+         public void Execute()
+         {
+    -        previousPosition = transform.position;
+    -        transform.position += movement;
+    +        _previousPosition = _transform.position;
+    +        _transform.position += _movement;
+         }
+     
+         public void Undo()
+         {
+    -        transform.position = previousPosition;
+    +        _transform.position = _previousPosition;
+         }
+     }
+     
+     public class InputHandler
+     {
+    -    private Stack<ICommand> commandHistory = new();
+    +    private Stack<ICommand> _commandHistory = new();
+     
+         public void ExecuteCommand(ICommand command)
+         {
+             command.Execute();
+    -        commandHistory.Push(command);
+    +        _commandHistory.Push(command);
+         }
+     
+         public void UndoLastCommand()
+         {
+    -        if (commandHistory.Count > 0)
+    +        if (_commandHistory.Count > 0)
+             {
+    -            ICommand command = commandHistory.Pop();
+    +            ICommand command = _commandHistory.Pop();
+                 command.Undo();
+             }
+         }
+    @@ -277,21 +277,21 @@
+     ```csharp
+     public class GameEvent<T>
+     {
+    -    private event Action<T> listeners;
+    +    private event Action<T> _listeners;
+     
+         public void Subscribe(Action<T> listener)
+         {
+    -        listeners += listener;
+    +        _listeners += listener;
+         }
+     
+         public void Unsubscribe(Action<T> listener)
+         {
+    -        listeners -= listener;
+    +        _listeners -= listener;
+         }
+     
+         public void Trigger(T data)
+         {
+    -        listeners?.Invoke(data);
+    +        _listeners?.Invoke(data);
+         }
+     }
+     
+    @@ -345,16 +345,16 @@
+     ```csharp
+     public static class ServiceLocator
+     {
+    -    private static Dictionary<Type, object> services = new();
+    +    private static Dictionary<Type, object> _services = new();
+     
+         public static void Register<T>(T service)
+         {
+    -        services[typeof(T)] = service;
+    +        _services[typeof(T)] = service;
+         }
+     
+         public static T Get<T>()
+         {
+    -        if (services.TryGetValue(typeof(T), out object service))
+    +        if (_services.TryGetValue(typeof(T), out object service))
+                 return (T)service;
+     
+             throw new Exception($"Service {typeof(T)} not found");
+    @@ -362,7 +362,7 @@
+     
+         public static bool TryGet<T>(out T service)
+         {
+    -        if (services.TryGetValue(typeof(T), out object obj))
+    +        if (_services.TryGetValue(typeof(T), out object obj))
+             {
+                 service = (T)obj;
+                 return true;
+    @@ -374,7 +374,7 @@
+     
+         public static void Clear()
+         {
+    -        services.Clear();
+    +        _services.Clear();
+         }
+     }
+     
+    @@ -391,16 +391,16 @@
+     
+     public class Player
+     {
+    -    private IAudioManager audioManager;
+    +    private IAudioManager _audioManager;
+     
+         public void Start()
+         {
+    -        audioManager = ServiceLocator.Get<IAudioManager>();
+    +        _audioManager = ServiceLocator.Get<IAudioManager>();
+         }
+     
+         public void PlaySound(string soundName)
+         {
+    -        audioManager.PlaySound(soundName);
+    +        _audioManager.PlaySound(soundName);
+         }
+     }
+     ```
+    @@ -410,34 +410,34 @@
+     ```csharp
+     public class SpatialGrid<T>
+     {
+    -    private readonly Dictionary<(int, int), List<T>> grid = new();
+    -    private readonly float cellSize;
+    +    private readonly Dictionary<(int, int), List<T>> _grid = new();
+    +    private readonly float _cellSize;
+     
+         public SpatialGrid(float cellSize)
+         {
+    -        this.cellSize = cellSize;
+    +        _cellSize = cellSize;
+         }
+     
+         private (int, int) GetCell(Vector2 position)
+         {
+    -        int x = Mathf.FloorToInt(position.x / cellSize);
+    -        int y = Mathf.FloorToInt(position.y / cellSize);
+    +        int x = Mathf.FloorToInt(position.x / _cellSize);
+    +        int y = Mathf.FloorToInt(position.y / _cellSize);
+             return (x, y);
+         }
+     
+         public void Insert(Vector2 position, T item)
+         {
+             var cell = GetCell(position);
+    -        if (!grid.ContainsKey(cell))
+    -            grid[cell] = new List<T>();
+    -
+    -        grid[cell].Add(item);
+    +        if (!_grid.ContainsKey(cell))
+    +            _grid[cell] = new List<T>();
+    +
+    +        _grid[cell].Add(item);
+         }
+     
+         public List<T> Query(Vector2 position, float radius)
+         {
+             List<T> results = new();
+    -        int cellRadius = Mathf.CeilToInt(radius / cellSize);
+    +        int cellRadius = Mathf.CeilToInt(radius / _cellSize);
+     
+             var centerCell = GetCell(position);
+     
+    @@ -446,7 +446,7 @@
+                 for (int y = -cellRadius; y <= cellRadius; y++)
+                 {
+                     var cell = (centerCell.Item1 + x, centerCell.Item2 + y);
+    -                if (grid.TryGetValue(cell, out List<T> items))
+    +                if (_grid.TryGetValue(cell, out List<T> items))
+                         results.AddRange(items);
+                 }
+             }
+    @@ -456,7 +456,7 @@
+     
+         public void Clear()
+         {
+    -        grid.Clear();
+    +        _grid.Clear();
+         }
+     }
+     ```
+    @@ -466,36 +466,36 @@
+     ```csharp
+     public class DoubleBuffer<T>
+     {
+    -    private T[] buffers = new T[2];
+    -    private int currentIndex = 0;
+    +    private T[] _buffers = new T[2];
+    +    private int _currentIndex = 0;
+     
+         public DoubleBuffer(T buffer1, T buffer2)
+         {
+    -        buffers[0] = buffer1;
+    -        buffers[1] = buffer2;
+    -    }
+    -
+    -    public T Current => buffers[currentIndex];
+    -    public T Next => buffers[1 - currentIndex];
+    +        _buffers[0] = buffer1;
+    +        _buffers[1] = buffer2;
+    +    }
+    +
+    +    public T Current => _buffers[_currentIndex];
+    +    public T Next => _buffers[1 - _currentIndex];
+     
+         public void Swap()
+         {
+    -        currentIndex = 1 - currentIndex;
+    +        _currentIndex = 1 - _currentIndex;
+         }
+     }
+     
+     // Usage for physics
+     public class PhysicsSimulation
+     {
+    -    private DoubleBuffer<PhysicsState> stateBuffer;
+    +    private DoubleBuffer<PhysicsState> _stateBuffer;
+     
+         public void Update(float deltaTime)
+         {
+             // Read from current, write to next
+    -        ComputeNextState(stateBuffer.Current, stateBuffer.Next, deltaTime);
+    +        ComputeNextState(_stateBuffer.Current, _stateBuffer.Next, deltaTime);
+     
+             // Swap buffers
+    -        stateBuffer.Swap();
+    +        _stateBuffer.Swap();
+         }
+     }
+     ```
+    ~ game-developer/references/multiplayer-networking.md
+    --- a/game-developer/references/multiplayer-networking.md
+    +++ b/game-developer/references/multiplayer-networking.md
+    @@ -30,11 +30,11 @@
+     // Server
+     public class GameServer
+     {
+    -    private Dictionary<int, NetworkPlayer> players = new();
+    +    private Dictionary<int, NetworkPlayer> _players = new();
+     
+         public void ProcessPlayerInput(int playerId, PlayerInput input)
+         {
+    -        if (!players.TryGetValue(playerId, out NetworkPlayer player))
+    +        if (!_players.TryGetValue(playerId, out NetworkPlayer player))
+                 return;
+     
+             // Server processes input
+    @@ -68,19 +68,19 @@
+             public Quaternion Rotation;
+         }
+     
+    -    private State[] stateBuffer = new State[32];
+    -    private int bufferIndex = 0;
+    +    private State[] _stateBuffer = new State[32];
+    +    private int _bufferIndex = 0;
+     
+         public void ReceiveState(float timestamp, Vector3 position, Quaternion rotation)
+         {
+    -        stateBuffer[bufferIndex] = new State
+    +        _stateBuffer[_bufferIndex] = new State
+             {
+                 Timestamp = timestamp,
+                 Position = position,
+                 Rotation = rotation
+             };
+     
+    -        bufferIndex = (bufferIndex + 1) % stateBuffer.Length;
+    +        _bufferIndex = (_bufferIndex + 1) % _stateBuffer.Length;
+         }
+     
+         public void Interpolate(float renderTime)
+    @@ -89,13 +89,13 @@
+             State from = default;
+             State to = default;
+     
+    -        for (int i = 0; i < stateBuffer.Length; i++)
+    -        {
+    -            if (stateBuffer[i].Timestamp <= renderTime)
+    -                from = stateBuffer[i];
+    +        for (int i = 0; i < _stateBuffer.Length; i++)
+    +        {
+    +            if (_stateBuffer[i].Timestamp <= renderTime)
+    +                from = _stateBuffer[i];
+                 else
+                 {
+    -                to = stateBuffer[i];
+    +                to = _stateBuffer[i];
+                     break;
+                 }
+             }
+    @@ -125,9 +125,9 @@
+             public Vector3 Movement;
+         }
+     
+    -    private Queue<InputState> pendingInputs = new Queue<InputState>();
+    -    private int sequenceNumber = 0;
+    -    private Vector3 predictedPosition;
+    +    private Queue<InputState> _pendingInputs = new Queue<InputState>();
+    +    private int _sequenceNumber = 0;
+    +    private Vector3 _predictedPosition;
+     
+         void Update()
+         {
+    @@ -141,7 +141,7 @@
+             // Create input state
+             InputState input = new InputState
+             {
+    -            SequenceNumber = sequenceNumber++,
+    +            SequenceNumber = _sequenceNumber++,
+                 Timestamp = Time.time,
+                 Movement = movement
+             };
+    @@ -150,35 +150,35 @@
+             SendInputToServer(input);
+     
+             // Apply locally (prediction)
+    -        predictedPosition += movement;
+    -        transform.position = predictedPosition;
+    +        _predictedPosition += movement;
+    +        transform.position = _predictedPosition;
+     
+             // Store for reconciliation
+    -        pendingInputs.Enqueue(input);
+    +        _pendingInputs.Enqueue(input);
+         }
+     
+         public void ReceiveServerState(int lastProcessedInput, Vector3 serverPosition)
+         {
+             // Remove acknowledged inputs
+    -        while (pendingInputs.Count > 0 && pendingInputs.Peek().SequenceNumber <= lastProcessedInput)
+    -        {
+    -            pendingInputs.Dequeue();
+    +        while (_pendingInputs.Count > 0 && _pendingInputs.Peek().SequenceNumber <= lastProcessedInput)
+    +        {
+    +            _pendingInputs.Dequeue();
+             }
+     
+             // Start from server position
+    -        predictedPosition = serverPosition;
+    +        _predictedPosition = serverPosition;
+     
+             // Replay pending inputs (reconciliation)
+    -        foreach (var input in pendingInputs)
+    -        {
+    -            predictedPosition += input.Movement;
+    +        foreach (var input in _pendingInputs)
+    +        {
+    +            _predictedPosition += input.Movement;
+             }
+     
+             // Smooth correction if needed
+    -        if (Vector3.Distance(transform.position, predictedPosition) > 0.1f)
+    +        if (Vector3.Distance(transform.position, _predictedPosition) > 0.1f)
+             {
+                 // Snap or smooth based on distance
+    -            transform.position = predictedPosition;
+    +            transform.position = _predictedPosition;
+             }
+         }
+     }
+    @@ -197,15 +197,15 @@
+             public Bounds Hitbox;
+         }
+     
+    -    private Dictionary<int, Queue<HistoricalState>> playerHistory = new();
+    +    private Dictionary<int, Queue<HistoricalState>> _playerHistory = new();
+         private const float MaxHistoryTime = 1.0f; // 1 second of history
+     
+         public void RecordState(int playerId, Vector3 position, Quaternion rotation, Bounds hitbox)
+         {
+    -        if (!playerHistory.ContainsKey(playerId))
+    -            playerHistory[playerId] = new Queue<HistoricalState>();
+    -
+    -        var queue = playerHistory[playerId];
+    +        if (!_playerHistory.ContainsKey(playerId))
+    +            _playerHistory[playerId] = new Queue<HistoricalState>();
+    +
+    +        var queue = _playerHistory[playerId];
+     
+             // Add current state
+             queue.Enqueue(new HistoricalState
+    @@ -228,7 +228,7 @@
+             // Rewind to client's timestamp
+             float targetTime = clientTimestamp; // Shooter's perceived time
+     
+    -        foreach (var kvp in playerHistory)
+    +        foreach (var kvp in _playerHistory)
+             {
+                 int playerId = kvp.Key;
+                 if (playerId == shooterPlayerId) continue; // Don't shoot self
+    @@ -277,32 +277,32 @@
+     // Efficient binary serialization
+     public class NetworkWriter
+     {
+    -    private MemoryStream stream = new MemoryStream();
+    -    private BinaryWriter writer;
+    +    private MemoryStream _stream = new MemoryStream();
+    +    private BinaryWriter _writer;
+     
+         public NetworkWriter()
+         {
+    -        writer = new BinaryWriter(stream);
+    -    }
+    -
+    -    public void WriteInt(int value) => writer.Write(value);
+    -    public void WriteFloat(float value) => writer.Write(value);
+    -    public void WriteBool(bool value) => writer.Write(value);
+    -    public void WriteString(string value) => writer.Write(value);
+    +        _writer = new BinaryWriter(_stream);
+    +    }
+    +
+    +    public void WriteInt(int value) => _writer.Write(value);
+    +    public void WriteFloat(float value) => _writer.Write(value);
+    +    public void WriteBool(bool value) => _writer.Write(value);
+    +    public void WriteString(string value) => _writer.Write(value);
+     
+         public void WriteVector3(Vector3 value)
+         {
+    -        writer.Write(value.x);
+    -        writer.Write(value.y);
+    -        writer.Write(value.z);
+    +        _writer.Write(value.x);
+    +        _writer.Write(value.y);
+    +        _writer.Write(value.z);
+         }
+     
+         // Compressed vector (16-bit per component)
+         public void WriteVector3Compressed(Vector3 value, float min, float max)
+         {
+    -        writer.Write(CompressFloat(value.x, min, max));
+    -        writer.Write(CompressFloat(value.y, min, max));
+    -        writer.Write(CompressFloat(value.z, min, max));
+    +        _writer.Write(CompressFloat(value.x, min, max));
+    +        _writer.Write(CompressFloat(value.y, min, max));
+    +        _writer.Write(CompressFloat(value.z, min, max));
+         }
+     
+         private ushort CompressFloat(float value, float min, float max)
+    @@ -311,38 +311,38 @@
+             return (ushort)(normalized * ushort.MaxValue);
+         }
+     
+    -    public byte[] ToArray() => stream.ToArray();
+    +    public byte[] ToArray() => _stream.ToArray();
+     }
+     
+     public class NetworkReader
+     {
+    -    private BinaryReader reader;
+    +    private BinaryReader _reader;
+     
+         public NetworkReader(byte[] data)
+         {
+    -        reader = new BinaryReader(new MemoryStream(data));
+    -    }
+    -
+    -    public int ReadInt() => reader.ReadInt32();
+    -    public float ReadFloat() => reader.ReadSingle();
+    -    public bool ReadBool() => reader.ReadBoolean();
+    -    public string ReadString() => reader.ReadString();
+    +        _reader = new BinaryReader(new MemoryStream(data));
+    +    }
+    +
+    +    public int ReadInt() => _reader.ReadInt32();
+    +    public float ReadFloat() => _reader.ReadSingle();
+    +    public bool ReadBool() => _reader.ReadBoolean();
+    +    public string ReadString() => _reader.ReadString();
+     
+         public Vector3 ReadVector3()
+         {
+             return new Vector3(
+    -            reader.ReadSingle(),
+    -            reader.ReadSingle(),
+    -            reader.ReadSingle()
+    +            _reader.ReadSingle(),
+    +            _reader.ReadSingle(),
+    +            _reader.ReadSingle()
+             );
+         }
+     
+         public Vector3 ReadVector3Compressed(float min, float max)
+         {
+             return new Vector3(
+    -            DecompressFloat(reader.ReadUInt16(), min, max),
+    -            DecompressFloat(reader.ReadUInt16(), min, max),
+    -            DecompressFloat(reader.ReadUInt16(), min, max)
+    +            DecompressFloat(_reader.ReadUInt16(), min, max),
+    +            DecompressFloat(_reader.ReadUInt16(), min, max),
+    +            DecompressFloat(_reader.ReadUInt16(), min, max)
+             );
+         }
+     
+    @@ -359,22 +359,22 @@
+     ```csharp
+     public class InterestManager
+     {
+    -    private Dictionary<int, Vector3> playerPositions = new();
+    -    private float relevancyRadius = 100f;
+    +    private Dictionary<int, Vector3> _playerPositions = new();
+    +    private float _relevancyRadius = 100f;
+     
+         public HashSet<int> GetRelevantPlayers(int playerId)
+         {
+    -        if (!playerPositions.TryGetValue(playerId, out Vector3 playerPos))
+    +        if (!_playerPositions.TryGetValue(playerId, out Vector3 playerPos))
+                 return new HashSet<int>();
+     
+             HashSet<int> relevant = new HashSet<int>();
+     
+    -        foreach (var kvp in playerPositions)
+    +        foreach (var kvp in _playerPositions)
+             {
+                 if (kvp.Key == playerId) continue;
+     
+                 float distance = Vector3.Distance(playerPos, kvp.Value);
+    -            if (distance <= relevancyRadius)
+    +            if (distance <= _relevancyRadius)
+                 {
+                     relevant.Add(kvp.Key);
+                 }
+    @@ -400,11 +400,11 @@
+     ```csharp
+     public class DeltaCompressor
+     {
+    -    private Dictionary<int, NetworkPlayer> lastSentState = new();
+    +    private Dictionary<int, NetworkPlayer> _lastSentState = new();
+     
+         public byte[] CompressState(NetworkPlayer current)
+         {
+    -        if (!lastSentState.TryGetValue(current.PlayerId, out NetworkPlayer previous))
+    +        if (!_lastSentState.TryGetValue(current.PlayerId, out NetworkPlayer previous))
+             {
+                 // First time - send full state
+                 return SerializeFullState(current);
+    @@ -439,7 +439,7 @@
+             Array.Copy(data, 0, result, 1, data.Length);
+     
+             // Update last sent state
+    -        lastSentState[current.PlayerId] = current;
+    +        _lastSentState[current.PlayerId] = current;
+     
+             return result;
+         }
+    ~ game-developer/references/performance-optimization.md
+    --- a/game-developer/references/performance-optimization.md
+    +++ b/game-developer/references/performance-optimization.md
+    @@ -36,21 +36,21 @@
+     }
+     
+     // GOOD: Zero allocations
+    -private StringBuilder statusBuilder = new StringBuilder(50);
+    -private Vector3 directionCache;
+    -private List<Enemy> enemyCache = new List<Enemy>(100);
+    +private StringBuilder _statusBuilder = new StringBuilder(50);
+    +private Vector3 _directionCache;
+    +private List<Enemy> _enemyCache = new List<Enemy>(100);
+     
+     void Update()
+     {
+         // Reuse StringBuilder
+    -    statusBuilder.Clear();
+    -    statusBuilder.Append("Health: ").Append(health).Append(" / ").Append(maxHealth);
+    +    _statusBuilder.Clear();
+    +    _statusBuilder.Append("Health: ").Append(health).Append(" / ").Append(maxHealth);
+     
+         // Reuse Vector3
+    -    directionCache = transform.position - target.position;
+    +    _directionCache = transform.position - target.position;
+     
+         // Cache references (done in Start)
+    -    foreach (var enemy in enemyCache)
+    +    foreach (var enemy in _enemyCache)
+         {
+             enemy.UpdateLogic();
+         }
+    @@ -127,17 +127,17 @@
+     // Runtime check
+     public class OcclusionCheck : MonoBehaviour
+     {
+    -    private Camera mainCamera;
+    +    private Camera _mainCamera;
+     
+         void Start()
+         {
+    -        mainCamera = Camera.main;
+    +        _mainCamera = Camera.main;
+         }
+     
+         void Update()
+         {
+             // Check if object is visible to camera
+    -        Plane[] planes = GeometryUtility.CalculateFrustumPlanes(mainCamera);
+    +        Plane[] planes = GeometryUtility.CalculateFrustumPlanes(_mainCamera);
+             Bounds bounds = GetComponent<Renderer>().bounds;
+     
+             if (GeometryUtility.TestPlanesAABB(planes, bounds))
+    @@ -151,25 +151,27 @@
+     
+     ## Object Pooling (Performance-Focused)
+     
+    +Prefer Unity's built-in `UnityEngine.Pool.ObjectPool<T>` (Unity 2021.1+) unless you need behaviour it lacks, such as the in-use tracking below.
+    +
+     ```csharp
+     public class OptimizedPool<T> where T : Component
+     {
+    -    private readonly Stack<T> available = new Stack<T>();
+    -    private readonly HashSet<T> inUse = new HashSet<T>();
+    -    private readonly T prefab;
+    -    private readonly Transform parent;
+    +    private readonly Stack<T> _available = new Stack<T>();
+    +    private readonly HashSet<T> _inUse = new HashSet<T>();
+    +    private readonly T _prefab;
+    +    private readonly Transform _parent;
+     
+         public OptimizedPool(T prefab, int initialSize, Transform parent = null)
+         {
+    -        this.prefab = prefab;
+    -        this.parent = parent;
+    +        _prefab = prefab;
+    +        _parent = parent;
+     
+             // Pre-warm pool
+             for (int i = 0; i < initialSize; i++)
+             {
+                 T instance = Object.Instantiate(prefab, parent);
+                 instance.gameObject.SetActive(false);
+    -            available.Push(instance);
+    +            _available.Push(instance);
+             }
+         }
+     
+    @@ -177,40 +179,40 @@
+         {
+             T instance;
+     
+    -        if (available.Count > 0)
+    -        {
+    -            instance = available.Pop();
+    +        if (_available.Count > 0)
+    +        {
+    +            instance = _available.Pop();
+             }
+             else
+             {
+                 // Pool exhausted, create new
+    -            instance = Object.Instantiate(prefab, parent);
+    +            instance = Object.Instantiate(_prefab, _parent);
+             }
+     
+             instance.gameObject.SetActive(true);
+    -        inUse.Add(instance);
+    +        _inUse.Add(instance);
+             return instance;
+         }
+     
+         public void Return(T instance)
+         {
+    -        if (inUse.Remove(instance))
+    +        if (_inUse.Remove(instance))
+             {
+                 instance.gameObject.SetActive(false);
+    -            available.Push(instance);
+    +            _available.Push(instance);
+             }
+         }
+     
+         public void Clear()
+         {
+    -        foreach (var instance in inUse)
+    +        foreach (var instance in _inUse)
+                 Object.Destroy(instance.gameObject);
+     
+    -        foreach (var instance in available)
+    +        foreach (var instance in _available)
+                 Object.Destroy(instance.gameObject);
+     
+    -        inUse.Clear();
+    -        available.Clear();
+    +        _inUse.Clear();
+    +        _available.Clear();
+         }
+     }
+     ```
+    @@ -238,23 +240,23 @@
+         }
+     
+         // Raycasts: cache and limit
+    -    private RaycastHit hitInfo;
+    -    private float raycastInterval = 0.1f;
+    -    private float nextRaycast;
+    +    private RaycastHit _hitInfo;
+    +    private float _raycastInterval = 0.1f;
+    +    private float _nextRaycast;
+     
+         void Update()
+         {
+    -        if (Time.time >= nextRaycast)
+    +        if (Time.time >= _nextRaycast)
+             {
+                 // Use layers to filter raycasts
+                 int layerMask = 1 << LayerMask.NameToLayer("Ground");
+     
+    -            if (Physics.Raycast(transform.position, Vector3.down, out hitInfo, 10f, layerMask))
+    +            if (Physics.Raycast(transform.position, Vector3.down, out _hitInfo, 10f, layerMask))
+                 {
+                     // Process hit
+                 }
+     
+    -            nextRaycast = Time.time + raycastInterval;
+    +            _nextRaycast = Time.time + _raycastInterval;
+             }
+         }
+     }
+    @@ -304,18 +306,18 @@
+     // Stagger updates to reduce per-frame cost
+     public class StaggeredUpdate : MonoBehaviour
+     {
+    -    private static int updateOffset = 0;
+    -    private int myOffset;
+    +    private static int _updateOffset = 0;
+    +    private int _myOffset;
+     
+         void Start()
+         {
+    -        myOffset = updateOffset++;
+    +        _myOffset = _updateOffset++;
+         }
+     
+         void Update()
+         {
+             // Only update every 5th frame, staggered
+    -        if ((Time.frameCount + myOffset) % 5 == 0)
+    +        if ((Time.frameCount + _myOffset) % 5 == 0)
+             {
+                 ExpensiveUpdate();
+             }
+    @@ -330,26 +332,26 @@
+     // Distance-based update rates
+     public class DistanceBasedUpdate : MonoBehaviour
+     {
+    -    private Transform player;
+    -    private float updateInterval;
+    -    private float nextUpdate;
+    +    private Transform _player;
+    +    private float _updateInterval;
+    +    private float _nextUpdate;
+     
+         void Update()
+         {
+    -        if (Time.time < nextUpdate) return;
+    -
+    -        float distance = Vector3.Distance(transform.position, player.position);
+    +        if (Time.time < _nextUpdate) return;
+    +
+    +        float distance = Vector3.Distance(transform.position, _player.position);
+     
+             // Update more frequently when close
+             if (distance < 10f)
+    -            updateInterval = 0.05f; // 20 fps
+    +            _updateInterval = 0.05f; // 20 fps
+             else if (distance < 50f)
+    -            updateInterval = 0.1f; // 10 fps
+    +            _updateInterval = 0.1f; // 10 fps
+             else
+    -            updateInterval = 0.5f; // 2 fps
+    +            _updateInterval = 0.5f; // 2 fps
+     
+             PerformUpdate();
+    -        nextUpdate = Time.time + updateInterval;
+    +        _nextUpdate = Time.time + _updateInterval;
+         }
+     }
+     ```
+    ~ game-developer/references/unity-patterns.md
+    --- a/game-developer/references/unity-patterns.md
+    +++ b/game-developer/references/unity-patterns.md
+    @@ -9,32 +9,32 @@
+     public class EnemyController : MonoBehaviour
+     {
+         // Serialize private fields for Inspector
+    -    [SerializeField] private float moveSpeed = 5f;
+    -    [SerializeField] private Transform target;
+    +    [SerializeField] private float _moveSpeed = 5f;
+    +    [SerializeField] private Transform _target;
+     
+         // Cache component references
+    -    private Rigidbody rb;
+    -    private Animator animator;
+    +    private Rigidbody _rb;
+    +    private Animator _animator;
+     
+         private void Awake()
+         {
+             // Cache components in Awake
+    -        rb = GetComponent<Rigidbody>();
+    -        animator = GetComponent<Animator>();
+    +        _rb = GetComponent<Rigidbody>();
+    +        _animator = GetComponent<Animator>();
+         }
+     
+         private void Start()
+         {
+             // Initialize after all Awake calls complete
+    -        if (target == null)
+    -            target = GameObject.FindGameObjectWithTag("Player").transform;
+    +        if (_target == null)
+    +            _target = GameObject.FindGameObjectWithTag("Player").transform;
+         }
+     
+         private void FixedUpdate()
+         {
+             // Physics calculations in FixedUpdate
+    -        Vector3 direction = (target.position - transform.position).normalized;
+    -        rb.MovePosition(transform.position + direction * moveSpeed * Time.fixedDeltaTime);
+    +        Vector3 direction = (_target.position - transform.position).normalized;
+    +        _rb.MovePosition(transform.position + direction * _moveSpeed * Time.fixedDeltaTime);
+         }
+     
+         private void OnDisable()
+    @@ -67,75 +67,77 @@
+     // Usage in MonoBehaviour
+     public class Weapon : MonoBehaviour
+     {
+    -    [SerializeField] private WeaponData weaponData;
+    -    private float nextFireTime;
+    +    [SerializeField] private WeaponData _weaponData;
+    +    private float _nextFireTime;
+     
+         public void Fire()
+         {
+    -        if (Time.time < nextFireTime) return;
+    +        if (Time.time < _nextFireTime) return;
+     
+             // Use data from ScriptableObject
+    -        Instantiate(weaponData.projectilePrefab, transform.position, transform.rotation);
+    -        nextFireTime = Time.time + 1f / weaponData.fireRate;
+    +        Instantiate(_weaponData.projectilePrefab, transform.position, transform.rotation);
+    +        _nextFireTime = Time.time + 1f / _weaponData.fireRate;
+         }
+     }
+     ```
+     
+     ## Object Pooling Pattern
+     
+    +Prefer Unity's built-in `UnityEngine.Pool.ObjectPool<T>` (Unity 2021.1+), which adds a double-release check, a size cap and a destroy callback; the hand-rolled pool below shows the mechanics.
+    +
+     ```csharp
+     public class ObjectPool : MonoBehaviour
+     {
+    -    [SerializeField] private GameObject prefab;
+    -    [SerializeField] private int poolSize = 20;
+    -
+    -    private Queue<GameObject> pool = new Queue<GameObject>();
+    +    [SerializeField] private GameObject _prefab;
+    +    [SerializeField] private int _poolSize = 20;
+    +
+    +    private Queue<GameObject> _pool = new Queue<GameObject>();
+     
+         private void Start()
+         {
+             // Pre-instantiate objects
+    -        for (int i = 0; i < poolSize; i++)
+    -        {
+    -            GameObject obj = Instantiate(prefab);
+    +        for (int i = 0; i < _poolSize; i++)
+    +        {
+    +            GameObject obj = Instantiate(_prefab);
+                 obj.SetActive(false);
+    -            pool.Enqueue(obj);
+    +            _pool.Enqueue(obj);
+             }
+         }
+     
+         public GameObject Get()
+         {
+    -        if (pool.Count > 0)
+    -        {
+    -            GameObject obj = pool.Dequeue();
+    +        if (_pool.Count > 0)
+    +        {
+    +            GameObject obj = _pool.Dequeue();
+                 obj.SetActive(true);
+                 return obj;
+             }
+     
+             // Expand pool if needed
+    -        return Instantiate(prefab);
+    +        return Instantiate(_prefab);
+         }
+     
+         public void Return(GameObject obj)
+         {
+             obj.SetActive(false);
+    -        pool.Enqueue(obj);
+    +        _pool.Enqueue(obj);
+         }
+     }
+     
+     // Pooled object example
+     public class Bullet : MonoBehaviour
+     {
+    -    private ObjectPool pool;
+    +    private ObjectPool _pool;
+     
+         public void Initialize(ObjectPool pool)
+         {
+    -        this.pool = pool;
+    +        _pool = pool;
+         }
+     
+         private void OnCollisionEnter(Collision collision)
+         {
+             // Return to pool instead of destroying
+    -        pool.Return(gameObject);
+    +        _pool.Return(gameObject);
+         }
+     }
+     ```
+    @@ -152,8 +154,8 @@
+     
+     public class Health : MonoBehaviour
+     {
+    -    [SerializeField] private int maxHealth = 100;
+    -    private int currentHealth;
+    +    [SerializeField] private int _maxHealth = 100;
+    +    private int _currentHealth;
+     
+         // UnityEvent visible in Inspector
+         public HealthChangedEvent onHealthChanged;
+    @@ -161,16 +163,16 @@
+     
+         private void Start()
+         {
+    -        currentHealth = maxHealth;
+    -        onHealthChanged?.Invoke(currentHealth, maxHealth);
+    +        _currentHealth = _maxHealth;
+    +        onHealthChanged?.Invoke(_currentHealth, _maxHealth);
+         }
+     
+         public void TakeDamage(int damage)
+         {
+    -        currentHealth = Mathf.Max(0, currentHealth - damage);
+    -        onHealthChanged?.Invoke(currentHealth, maxHealth);
+    -
+    -        if (currentHealth <= 0)
+    +        _currentHealth = Mathf.Max(0, _currentHealth - damage);
+    +        onHealthChanged?.Invoke(_currentHealth, _maxHealth);
+    +
+    +        if (_currentHealth <= 0)
+                 onDeath?.Invoke();
+         }
+     }
+    @@ -194,16 +196,16 @@
+     public class TimedAbility : MonoBehaviour
+     {
+         // Cache WaitForSeconds to avoid GC
+    -    private WaitForSeconds cooldownWait = new WaitForSeconds(5f);
+    -    private Coroutine currentAbility;
+    +    private WaitForSeconds _cooldownWait = new WaitForSeconds(5f);
+    +    private Coroutine _currentAbility;
+     
+         public void ActivateAbility()
+         {
+             // Stop previous coroutine if running
+    -        if (currentAbility != null)
+    -            StopCoroutine(currentAbility);
+    -
+    -        currentAbility = StartCoroutine(AbilityCoroutine());
+    +        if (_currentAbility != null)
+    +            StopCoroutine(_currentAbility);
+    +
+    +        _currentAbility = StartCoroutine(AbilityCoroutine());
+         }
+     
+         private IEnumerator AbilityCoroutine()
+    @@ -212,11 +214,11 @@
+             Debug.Log("Ability activated");
+     
+             // Wait for duration
+    -        yield return cooldownWait;
+    +        yield return _cooldownWait;
+     
+             // Cooldown complete
+             Debug.Log("Ability ready");
+    -        currentAbility = null;
+    +        _currentAbility = null;
+         }
+     
+         // Animation-based coroutine
+    @@ -243,18 +245,18 @@
+     ```csharp
+     public class GameManager : MonoBehaviour
+     {
+    -    private static GameManager instance;
+    -    public static GameManager Instance => instance;
+    +    private static GameManager _instance;
+    +    public static GameManager Instance => _instance;
+     
+         private void Awake()
+         {
+    -        if (instance != null && instance != this)
+    +        if (_instance != null && _instance != this)
+             {
+                 Destroy(gameObject);
+                 return;
+             }
+     
+    -        instance = this;
+    +        _instance = this;
+             DontDestroyOnLoad(gameObject);
+         }
+     }
+    ~ golang-pro/SKILL.md
+    --- a/golang-pro/SKILL.md
+    +++ b/golang-pro/SKILL.md
+    @@ -11,6 +11,8 @@
+       role: specialist
+       scope: implementation
+       output-format: code
+    +  upstream-docs: https://go.dev/doc/
+    +  baseline: "Go 1.21"
+       related-skills: devops-engineer, microservices-architect, test-master
+     ---
+     
+    @@ -33,6 +35,7 @@
+     
+     | Topic | Reference | Load When |
+     |-------|-----------|-----------|
+    +| Official docs | https://go.dev/doc/ | An API or behaviour not covered here; read the docs for the version the project pins |
+     | Concurrency | `references/concurrency.md` | Goroutines, channels, select, sync primitives |
+     | Interfaces | `references/interfaces.md` | Interface design, io.Reader/Writer, composition |
+     | Generics | `references/generics.md` | Type parameters, constraints, generic patterns |
+    ~ javascript-pro/SKILL.md
+    --- a/javascript-pro/SKILL.md
+    +++ b/javascript-pro/SKILL.md
+    @@ -11,6 +11,8 @@
+       role: specialist
+       scope: implementation
+       output-format: code
+    +  upstream-docs: https://developer.mozilla.org/en-US/docs/Web/JavaScript
+    +  baseline: "JavaScript ES2023"
+       related-skills: fullstack-guardian
+     ---
+     
+    @@ -39,6 +41,7 @@
+     
+     | Topic | Reference | Load When |
+     |-------|-----------|-----------|
+    +| Official docs | https://developer.mozilla.org/en-US/docs/Web/JavaScript | An API or behaviour not covered here; read the docs for the version the project pins |
+     | Modern Syntax | `references/modern-syntax.md` | ES2023+ features, optional chaining, private fields |
+     | Async Patterns | `references/async-patterns.md` | Promises, async/await, error handling, event loop |
+     | Modules | `references/modules.md` | ESM vs CJS, dynamic imports, package.json exports |
+    ~ kotlin-specialist/SKILL.md
+    --- a/kotlin-specialist/SKILL.md
+    +++ b/kotlin-specialist/SKILL.md
+    @@ -26,7 +26,7 @@
+        - *Checkpoint:* Verify coroutine cancellation is handled (parent scope cancelled on teardown) and null safety is enforced before proceeding
+     4. **Validate** - Run `detekt` and `ktlint`; verify coroutine cancellation handling and null safety
+        - *If detekt/ktlint fails:* Fix all reported issues and re-run both tools before proceeding to step 5
+    -5. **Optimize** - Apply inline classes, sequence operations, compilation strategies
+    +5. **Optimize** - Apply inline value classes (`@JvmInline value class`), sequence operations, compilation strategies
+     6. **Test** - Write multiplatform tests with coroutine test support (`runTest`, Turbine)
+     
+     ## Reference Guide
+    ~ kotlin-specialist/references/dsl-idioms.md
+    --- a/kotlin-specialist/references/dsl-idioms.md
+    +++ b/kotlin-specialist/references/dsl-idioms.md
+    @@ -385,7 +385,7 @@
+             getParcelableExtra(key) as? T
+         }
+     
+    -// Value class (inline class)
+    +// Inline value class
+     @JvmInline
+     value class UserId(val value: String)
+     
+    ~ laravel-specialist/SKILL.md
+    --- a/laravel-specialist/SKILL.md
+    +++ b/laravel-specialist/SKILL.md
+    @@ -64,6 +64,22 @@
+     
+     Use these as starting points for every implementation.
+     
+    +### Backed Enum
+    +
+    +```php
+    +<?php
+    +
+    +declare(strict_types=1);
+    +
+    +namespace App\Enums;
+    +
+    +enum PostStatus: string
+    +{
+    +    case Draft = 'draft';
+    +    case Published = 'published';
+    +}
+    +```
+    +
+     ### Eloquent Model
+     
+     ```php
+    @@ -73,6 +89,8 @@
+     
+     namespace App\Models;
+     
+    +use App\Enums\PostStatus;
+    +use Illuminate\Database\Eloquent\Builder;
+     use Illuminate\Database\Eloquent\Factories\HasFactory;
+     use Illuminate\Database\Eloquent\Model;
+     use Illuminate\Database\Eloquent\Relations\BelongsTo;
+    @@ -113,6 +131,8 @@
+     
+     ```php
+     <?php
+    +
+    +declare(strict_types=1);
+     
+     use Illuminate\Database\Migrations\Migration;
+     use Illuminate\Database\Schema\Blueprint;
+    @@ -179,6 +199,7 @@
+     
+     namespace App\Jobs;
+     
+    +use App\Enums\PostStatus;
+     use App\Models\Post;
+     use Illuminate\Bus\Queueable;
+     use Illuminate\Contracts\Queue\ShouldQueue;
+    @@ -194,7 +215,7 @@
+         public int $backoff = 60;
+     
+         public function __construct(
+    -        private readonly Post $post,
+    +        public readonly Post $post,
+         ) {}
+     
+         public function handle(): void
+    @@ -218,8 +239,12 @@
+     ```php
+     <?php
+     
+    +declare(strict_types=1);
+    +
+    +use App\Jobs\PublishPost;
+     use App\Models\Post;
+     use App\Models\User;
+    +use Illuminate\Support\Facades\Queue;
+     
+     it('returns a published post for authenticated users', function (): void {
+         $user = User::factory()->create();
+    @@ -242,7 +267,7 @@
+             ->postJson("/api/posts/{$post->id}/publish")
+             ->assertAccepted();
+     
+    -    Queue::assertPushed(PublishPost::class, fn ($job) => $job->post->is($post));
+    +    Queue::assertPushed(PublishPost::class, fn (PublishPost $job) => $job->post->is($post));
+     });
+     ```
+     
+    ~ nextjs-developer/SKILL.md
+    --- a/nextjs-developer/SKILL.md
+    +++ b/nextjs-developer/SKILL.md
+    @@ -11,6 +11,8 @@
+       role: specialist
+       scope: implementation
+       output-format: code
+    +  upstream-docs: https://nextjs.org/docs
+    +  baseline: "Next.js 14"
+       related-skills: typescript-pro, nuxt-expert, firebase-expert
+     ---
+     
+    @@ -33,6 +35,7 @@
+     
+     | Topic | Reference | Load When |
+     |-------|-----------|-----------|
+    +| Official docs | https://nextjs.org/docs | An API or behaviour not covered here; read the docs for the version the project pins |
+     | App Router | `references/app-router.md` | File-based routing, layouts, templates, route groups |
+     | Server Components | `references/server-components.md` | RSC patterns, streaming, client boundaries |
+     | Server Actions | `references/server-actions.md` | Form handling, mutations, revalidation |
+    ~ php-pro/SKILL.md
+    --- a/php-pro/SKILL.md
+    +++ b/php-pro/SKILL.md
+    @@ -11,6 +11,8 @@
+       role: specialist
+       scope: implementation
+       output-format: code
+    +  upstream-docs: https://www.php.net/manual/en/
+    +  baseline: "PHP 8.3, Laravel 11, Symfony 7"
+       related-skills: fullstack-guardian, fastapi-expert
+     ---
+     
+    @@ -32,6 +34,7 @@
+     
+     | Topic | Reference | Load When |
+     |-------|-----------|-----------|
+    +| Official docs | https://www.php.net/manual/en/ | An API or behaviour not covered here; read the docs for the version the project pins |
+     | Modern PHP | `references/modern-php-features.md` | Readonly, enums, attributes, fibers, types |
+     | Laravel | `references/laravel-patterns.md` | Services, repositories, resources, jobs |
+     | Symfony | `references/symfony-patterns.md` | DI, events, commands, voters |
+    ~ react-expert/SKILL.md
+    --- a/react-expert/SKILL.md
+    +++ b/react-expert/SKILL.md
+    @@ -11,6 +11,8 @@
+       role: specialist
+       scope: implementation
+       output-format: code
+    +  upstream-docs: https://react.dev/
+    +  baseline: "React 18"
+       related-skills: fullstack-guardian, playwright-expert, test-master, firebase-expert
+     ---
+     
+    @@ -43,6 +45,7 @@
+     
+     | Topic | Reference | Load When |
+     |-------|-----------|-----------|
+    +| Official docs | https://react.dev/ | An API or behaviour not covered here; read the docs for the version the project pins |
+     | Server Components | `references/server-components.md` | RSC patterns, Next.js App Router |
+     | React 19 | `references/react-19-features.md` | use() hook, useActionState, forms |
+     | State Management | `references/state-management.md` | Context, Zustand, Redux, TanStack |
+    ~ rust-engineer/SKILL.md
+    --- a/rust-engineer/SKILL.md
+    +++ b/rust-engineer/SKILL.md
+    @@ -62,7 +62,11 @@
+     trait Summary {
+         fn summarise(&self) -> String;
+         fn preview(&self) -> String {          // default implementation
+    -        format!("{}...", &self.summarise()[..50])
+    +        let s = self.summarise();
+    +        match s.char_indices().nth(50) {
+    +            Some((i, _)) => format!("{}...", &s[..i]),
+    +            None => s,
+    +        }
+         }
+     }
+     
+    ~ rust-engineer/references/traits.md
+    --- a/rust-engineer/references/traits.md
+    +++ b/rust-engineer/references/traits.md
+    @@ -190,10 +190,10 @@
+     
+     impl StringExt for str {
+         fn truncate_to(&self, max_len: usize) -> String {
+    -        if self.len() <= max_len {
+    +        if self.chars().count() <= max_len {
+                 self.to_string()
+             } else {
+    -            format!("{}...", &self[..max_len])
+    +            format!("{}...", self.chars().take(max_len).collect::<String>())
+             }
+         }
+     }
+    ~ spark-engineer/SKILL.md
+    --- a/spark-engineer/SKILL.md
+    +++ b/spark-engineer/SKILL.md
+    @@ -118,7 +118,7 @@
+     ### MUST DO
+     - Use DataFrame API over RDD for structured data processing
+     - Define explicit schemas for production pipelines
+    -- Partition data appropriately (200-1000 partitions per executor core)
+    +- Size partitions by data volume (roughly 128-256MB each as a rule of thumb, at least 2-3 tasks per core in the cluster) and leave AQE on to coalesce shuffle partitions
+     - Cache intermediate results only when reused multiple times
+     - Use broadcast joins for small dimension tables (<200MB)
+     - Handle data skew with salting or custom partitioning
+    ~ spark-engineer/references/partitioning-caching.md
+    --- a/spark-engineer/references/partitioning-caching.md
+    +++ b/spark-engineer/references/partitioning-caching.md
+    @@ -14,17 +14,17 @@
+     ### Partition Count Guidelines
+     
+     ```python
+    -# Rule of thumb: 2-4 partitions per CPU core
+    -# For 100 executor cores: 200-400 partitions
+    +# Spark tuning guide: 2-3 tasks per CPU core in the cluster
+    +# For 100 executor cores: 200-300 partitions
+     
+     # Check current partitions
+     print(f"Number of partitions: {df.rdd.getNumPartitions()}")
+     
+     # Recommended formula
+     total_cores = num_executors * cores_per_executor
+    -recommended_partitions = total_cores * 2 to 4
+    -
+    -# Target partition size: 128MB - 256MB per partition
+    +recommended_partitions = total_cores * 2 to 3
+    +
+    +# Target partition size: 128MB - 256MB per partition (rule of thumb; official defaults: maxPartitionBytes 128MB on read, advisoryPartitionSizeInBytes 64MB for AQE)
+     # For 100GB data with 128MB target: ~800 partitions
+     ```
+     
+    @@ -531,9 +531,9 @@
+     
+     ## Best Practices Summary
+     
+    -1. **Target 128-256MB partitions** - Not too small (overhead) or large (OOM)
+    -2. **Use 2-4 partitions per core** - Maximize parallelism
+    -3. **Enable AQE in Spark 3.x** - Automatic partition optimization
+    +1. **Target 128-256MB partitions** - Rule of thumb: not too small (overhead) or large (OOM)
+    +2. **Use 2-3 tasks per core in the cluster** - Per the Spark tuning guide
+    +3. **Keep AQE on (default since Spark 3.2)** - It coalesces shuffle partitions automatically
+     4. **Cache only reused DataFrames** - Measure before caching everything
+     5. **Use MEMORY_AND_DISK** - Safe default storage level
+     6. **Broadcast tables < 200MB** - Avoid shuffle for small dimension tables
+    ~ swift-expert/SKILL.md
+    --- a/swift-expert/SKILL.md
+    +++ b/swift-expert/SKILL.md
+    @@ -11,6 +11,8 @@
+       role: specialist
+       scope: implementation
+       output-format: code
+    +  upstream-docs: https://www.swift.org/documentation/
+    +  baseline: "Swift 5.9"
+       related-skills: ""
+     ---
+     
+    @@ -32,6 +34,7 @@
+     
+     | Topic | Reference | Load When |
+     |-------|-----------|-----------|
+    +| Official docs | https://www.swift.org/documentation/ | An API or behaviour not covered here; read the docs for the version the project pins |
+     | SwiftUI | `references/swiftui-patterns.md` | Building views, state management, modifiers |
+     | Concurrency | `references/async-concurrency.md` | async/await, actors, structured concurrency |
+     | Protocols | `references/protocol-oriented.md` | Protocol design, generics, type erasure |
+    ~ typescript-pro/SKILL.md
+    --- a/typescript-pro/SKILL.md
+    +++ b/typescript-pro/SKILL.md
+    @@ -119,7 +119,7 @@
+     - Implement branded types for domain modeling
+     - Use `satisfies` operator for type validation
+     - Create discriminated unions for state machines
+    -- Use `Annotated` pattern with type predicates
+    +- Use type predicates for custom type guards
+     - Generate declaration files for libraries
+     - Optimize for type inference
+     
+  已同步本地内容: 新增 0 / 更新 27 / 删除 0 -> /home/runner/work/opencode-skills-hub/opencode-skills-hub/Jeffallan-claude-skills
 
 ============================================================
 [zhaoxuya520-reverse-skill] 开始更新 (https://github.com/zhaoxuya520/reverse-skill)

@@ -58,7 +58,7 @@ public class GameServer
 
 ```csharp
 // Network state with interpolation
-public class NetworkTransform
+public class NetworkTransform : MonoBehaviour
 {
     // Circular buffer for state history
     private struct State
@@ -70,6 +70,7 @@ public class NetworkTransform
 
     private State[] _stateBuffer = new State[32];
     private int _bufferIndex = 0;
+    private int _count = 0;
 
     public void ReceiveState(float timestamp, Vector3 position, Quaternion rotation)
     {
@@ -81,26 +82,37 @@ public class NetworkTransform
         };
 
         _bufferIndex = (_bufferIndex + 1) % _stateBuffer.Length;
+        if (_count < _stateBuffer.Length)
+            _count++;
     }
 
     public void Interpolate(float renderTime)
     {
-        // Find two states to interpolate between
+        // Walk backwards from newest entry to find states bracketing renderTime
         State from = default;
         State to = default;
+        bool hasFrom = false;
+        bool hasTo = false;
 
-        for (int i = 0; i < _stateBuffer.Length; i++)
+        for (int k = 0; k < _count; k++)
         {
-            if (_stateBuffer[i].Timestamp <= renderTime)
-                from = _stateBuffer[i];
+            int idx = (_bufferIndex - 1 - k + _stateBuffer.Length) % _stateBuffer.Length;
+            State s = _stateBuffer[idx];
+
+            if (s.Timestamp > renderTime)
+            {
+                to = s;
+                hasTo = true;
+            }
             else
             {
-                to = _stateBuffer[i];
+                from = s;
+                hasFrom = true;
                 break;
             }
         }
 
-        if (from.Timestamp == 0 || to.Timestamp == 0)
+        if (!hasFrom || !hasTo || to.Timestamp <= from.Timestamp)
             return;
 
         // Interpolate between states
@@ -125,6 +137,8 @@ public class PredictivePlayer : MonoBehaviour
         public Vector3 Movement;
     }
 
+    [SerializeField] private float _moveSpeed = 5f;
+
     private Queue<InputState> _pendingInputs = new Queue<InputState>();
     private int _sequenceNumber = 0;
     private Vector3 _predictedPosition;
@@ -136,7 +150,7 @@ public class PredictivePlayer : MonoBehaviour
             Input.GetAxis("Horizontal"),
             0,
             Input.GetAxis("Vertical")
-        ) * moveSpeed * Time.deltaTime;
+        ) * _moveSpeed * Time.deltaTime;
 
         // Create input state
         InputState input = new InputState
@@ -311,6 +325,37 @@ public class NetworkWriter
         return (ushort)(normalized * ushort.MaxValue);
     }
 
+    // Smallest-three quaternion compression (2-bit index + three 10-bit components = 32 bits)
+    public void WriteQuaternionCompressed(Quaternion value)
+    {
+        const float maxRange = 0.70710678f; // 1 / sqrt(2)
+        float[] comps = { value.x, value.y, value.z, value.w };
+        int maxIdx = 0;
+        float maxAbs = Mathf.Abs(comps[0]);
+        for (int i = 1; i < 4; i++)
+        {
+            float abs = Mathf.Abs(comps[i]);
+            if (abs > maxAbs)
+            {
+                maxAbs = abs;
+                maxIdx = i;
+            }
+        }
+
+        float sign = comps[maxIdx] < 0f ? -1f : 1f;
+        uint packed = (uint)maxIdx << 30;
+        int shift = 20;
+        for (int i = 0; i < 4; i++)
+        {
+            if (i == maxIdx) continue;
+            float norm = Mathf.Clamp01((comps[i] * sign + maxRange) / (2f * maxRange));
+            uint q = (uint)Mathf.RoundToInt(norm * 1023f);
+            packed |= q << shift;
+            shift -= 10;
+        }
+        _writer.Write(packed);
+    }
+
     public byte[] ToArray() => _stream.ToArray();
 }
 
@@ -350,6 +395,28 @@ public class NetworkReader
     {
         float normalized = value / (float)ushort.MaxValue;
         return min + normalized * (max - min);
+    }
+
+    // Smallest-three quaternion decompression (matches WriteQuaternionCompressed)
+    public Quaternion ReadQuaternionCompressed()
+    {
+        const float maxRange = 0.70710678f; // 1 / sqrt(2)
+        uint packed = _reader.ReadUInt32();
+        int maxIdx = (int)(packed >> 30);
+        float[] comps = new float[4];
+        float sumSq = 0f;
+        int shift = 20;
+        for (int i = 0; i < 4; i++)
+        {
+            if (i == maxIdx) continue;
+            uint q = (packed >> shift) & 0x3FFu;
+            float val = (q / 1023f) * (2f * maxRange) - maxRange;
+            comps[i] = val;
+            sumSq += val * val;
+            shift -= 10;
+        }
+        comps[maxIdx] = Mathf.Sqrt(Mathf.Max(0f, 1f - sumSq));
+        return new Quaternion(comps[0], comps[1], comps[2], comps[3]);
     }
 }
 ```
@@ -400,36 +467,53 @@ public class InterestManager
 ```csharp
 public class DeltaCompressor
 {
-    private Dictionary<int, NetworkPlayer> _lastSentState = new();
+    private struct SentState
+    {
+        public Vector3 Position;
+        public Quaternion Rotation;
+        public float Health;
+    }
+
+    private Dictionary<int, SentState> _lastSentState = new();
 
     public byte[] CompressState(NetworkPlayer current)
     {
-        if (!_lastSentState.TryGetValue(current.PlayerId, out NetworkPlayer previous))
+        if (!_lastSentState.TryGetValue(current.PlayerId, out SentState previous))
         {
-            // First time - send full state
+            // First time - record snapshot and send full state
+            _lastSentState[current.PlayerId] = new SentState
+            {
+                Position = current.Position,
+                Rotation = current.Rotation,
+                Health = current.Health
+            };
             return SerializeFullState(current);
         }
 
         NetworkWriter writer = new NetworkWriter();
         byte flags = 0;
+        SentState sent = previous;
 
         // Only send changed fields
         if (Vector3.Distance(current.Position, previous.Position) > 0.01f)
         {
             flags |= 1 << 0; // Position changed
             writer.WriteVector3Compressed(current.Position, -1000f, 1000f);
+            sent.Position = current.Position;
         }
 
         if (Quaternion.Angle(current.Rotation, previous.Rotation) > 1f)
         {
             flags |= 1 << 1; // Rotation changed
             writer.WriteQuaternionCompressed(current.Rotation);
+            sent.Rotation = current.Rotation;
         }
 
         if (Mathf.Abs(current.Health - previous.Health) > 0.1f)
         {
             flags |= 1 << 2; // Health changed
             writer.WriteFloat(current.Health);
+            sent.Health = current.Health;
         }
 
         // Prepend flags
@@ -438,8 +522,8 @@ public class DeltaCompressor
         result[0] = flags;
         Array.Copy(data, 0, result, 1, data.Length);
 
-        // Update last sent state
-        _lastSentState[current.PlayerId] = current;
+        // Update last sent state only for fields that were actually sent
+        _lastSentState[current.PlayerId] = sent;
 
         return result;
     }

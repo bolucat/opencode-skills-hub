@@ -1,6 +1,6 @@
 
 ############################################################
-# skills-updater 运行时间: 2026-11-30 00:37:18
+# skills-updater 运行时间: 2026-12-01 09:16:02
 ############################################################
 
 ============================================================
@@ -14,409 +14,653 @@
 [Jeffallan-claude-skills] 开始更新 (https://github.com/Jeffallan/claude-skills)
   已定位 skills 目录: plugin/skills（plugin/skills）
   Diff 结果（本地 <-> 远程）:
+  [新增的文件]
+    + playwright-recording-processor/SKILL.md
+    + playwright-recording-processor/references/assertion-patterns.md
+    + playwright-recording-processor/references/bug-repro-diagnostics.md
+    + playwright-recording-processor/references/trim-recording.md
   [修改的文件]
-    ~ game-developer/references/ecs-patterns.md
-    --- a/game-developer/references/ecs-patterns.md
-    +++ b/game-developer/references/ecs-patterns.md
-    @@ -332,10 +332,12 @@
-     // Publisher
-     public class Player
-     {
-    +    private float _health = 100f;
-    +
-         public void TakeDamage(float damage)
-         {
-    -        health -= damage;
-    -        GameEvents.OnHealthChanged.Trigger(health);
-    +        _health -= damage;
-    +        GameEvents.OnHealthChanged.Trigger(_health);
-         }
-     }
-     ```
-    @@ -485,9 +487,15 @@
-     }
-     
-     // Usage for physics
-    +public class PhysicsState
-    +{
-    +    public Vector3 Position;
-    +    public Vector3 Velocity;
-    +}
-    +
-     public class PhysicsSimulation
-     {
-    -    private DoubleBuffer<PhysicsState> _stateBuffer;
-    +    private DoubleBuffer<PhysicsState> _stateBuffer = new DoubleBuffer<PhysicsState>(new PhysicsState(), new PhysicsState());
-     
-         public void Update(float deltaTime)
-         {
-    @@ -497,5 +505,13 @@
-             // Swap buffers
-             _stateBuffer.Swap();
-         }
-    +
-    +    // PhysicsState is a class on purpose. As a struct it would be copied on the way
-    +    // in, so the writes below would land on a temporary instead of the next buffer.
-    +    private static void ComputeNextState(PhysicsState current, PhysicsState next, float deltaTime)
-    +    {
-    +        next.Velocity = current.Velocity;
-    +        next.Position = current.Position + current.Velocity * deltaTime;
-    +    }
-     }
-     ```
-    ~ game-developer/references/multiplayer-networking.md
-    --- a/game-developer/references/multiplayer-networking.md
-    +++ b/game-developer/references/multiplayer-networking.md
-    @@ -58,7 +58,7 @@
-     
-     ```csharp
-     // Network state with interpolation
-    -public class NetworkTransform
-    +public class NetworkTransform : MonoBehaviour
-     {
-         // Circular buffer for state history
-         private struct State
-    @@ -70,6 +70,7 @@
-     
-         private State[] _stateBuffer = new State[32];
-         private int _bufferIndex = 0;
-    +    private int _count = 0;
-     
-         public void ReceiveState(float timestamp, Vector3 position, Quaternion rotation)
-         {
-    @@ -81,26 +82,37 @@
-             };
-     
-             _bufferIndex = (_bufferIndex + 1) % _stateBuffer.Length;
-    +        if (_count < _stateBuffer.Length)
-    +            _count++;
-         }
-     
-         public void Interpolate(float renderTime)
-         {
-    -        // Find two states to interpolate between
-    +        // Walk backwards from newest entry to find states bracketing renderTime
-             State from = default;
-             State to = default;
-    -
-    -        for (int i = 0; i < _stateBuffer.Length; i++)
-    -        {
-    -            if (_stateBuffer[i].Timestamp <= renderTime)
-    -                from = _stateBuffer[i];
-    +        bool hasFrom = false;
-    +        bool hasTo = false;
-    +
-    +        for (int k = 0; k < _count; k++)
-    +        {
-    +            int idx = (_bufferIndex - 1 - k + _stateBuffer.Length) % _stateBuffer.Length;
-    +            State s = _stateBuffer[idx];
-    +
-    +            if (s.Timestamp > renderTime)
-    +            {
-    +                to = s;
-    +                hasTo = true;
-    +            }
-                 else
-                 {
-    -                to = _stateBuffer[i];
-    +                from = s;
-    +                hasFrom = true;
-                     break;
-                 }
-             }
-     
-    -        if (from.Timestamp == 0 || to.Timestamp == 0)
-    +        if (!hasFrom || !hasTo || to.Timestamp <= from.Timestamp)
-                 return;
-     
-             // Interpolate between states
-    @@ -124,6 +136,8 @@
-             public float Timestamp;
-             public Vector3 Movement;
-         }
-    +
-    +    [SerializeField] private float _moveSpeed = 5f;
-     
-         private Queue<InputState> _pendingInputs = new Queue<InputState>();
-         private int _sequenceNumber = 0;
-    @@ -136,7 +150,7 @@
-                 Input.GetAxis("Horizontal"),
-                 0,
-                 Input.GetAxis("Vertical")
-    -        ) * moveSpeed * Time.deltaTime;
-    +        ) * _moveSpeed * Time.deltaTime;
-     
-             // Create input state
-             InputState input = new InputState
-    @@ -311,6 +325,37 @@
-             return (ushort)(normalized * ushort.MaxValue);
-         }
-     
-    +    // Smallest-three quaternion compression (2-bit index + three 10-bit components = 32 bits)
-    +    public void WriteQuaternionCompressed(Quaternion value)
-    +    {
-    +        const float maxRange = 0.70710678f; // 1 / sqrt(2)
-    +        float[] comps = { value.x, value.y, value.z, value.w };
-    +        int maxIdx = 0;
-    +        float maxAbs = Mathf.Abs(comps[0]);
-    +        for (int i = 1; i < 4; i++)
-    +        {
-    +            float abs = Mathf.Abs(comps[i]);
-    +            if (abs > maxAbs)
-    +            {
-    +                maxAbs = abs;
-    +                maxIdx = i;
-    +            }
-    +        }
-    +
-    +        float sign = comps[maxIdx] < 0f ? -1f : 1f;
-    +        uint packed = (uint)maxIdx << 30;
-    +        int shift = 20;
-    +        for (int i = 0; i < 4; i++)
-    +        {
-    +            if (i == maxIdx) continue;
-    +            float norm = Mathf.Clamp01((comps[i] * sign + maxRange) / (2f * maxRange));
-    +            uint q = (uint)Mathf.RoundToInt(norm * 1023f);
-    +            packed |= q << shift;
-    +            shift -= 10;
-    +        }
-    +        _writer.Write(packed);
-    +    }
-    +
-         public byte[] ToArray() => _stream.ToArray();
-     }
-     
-    @@ -351,6 +396,28 @@
-             float normalized = value / (float)ushort.MaxValue;
-             return min + normalized * (max - min);
-         }
-    +
-    +    // Smallest-three quaternion decompression (matches WriteQuaternionCompressed)
-    +    public Quaternion ReadQuaternionCompressed()
-    +    {
-    +        const float maxRange = 0.70710678f; // 1 / sqrt(2)
-    +        uint packed = _reader.ReadUInt32();
-    +        int maxIdx = (int)(packed >> 30);
-    +        float[] comps = new float[4];
-    +        float sumSq = 0f;
-    +        int shift = 20;
-    +        for (int i = 0; i < 4; i++)
-    +        {
-    +            if (i == maxIdx) continue;
-    +            uint q = (packed >> shift) & 0x3FFu;
-    +            float val = (q / 1023f) * (2f * maxRange) - maxRange;
-    +            comps[i] = val;
-    +            sumSq += val * val;
-    +            shift -= 10;
-    +        }
-    +        comps[maxIdx] = Mathf.Sqrt(Mathf.Max(0f, 1f - sumSq));
-    +        return new Quaternion(comps[0], comps[1], comps[2], comps[3]);
-    +    }
-     }
-     ```
-     
-    @@ -400,36 +467,53 @@
-     ```csharp
-     public class DeltaCompressor
-     {
-    -    private Dictionary<int, NetworkPlayer> _lastSentState = new();
-    +    private struct SentState
-    +    {
-    +        public Vector3 Position;
-    +        public Quaternion Rotation;
-    +        public float Health;
-    +    }
-    +
-    +    private Dictionary<int, SentState> _lastSentState = new();
-     
-         public byte[] CompressState(NetworkPlayer current)
-         {
-    -        if (!_lastSentState.TryGetValue(current.PlayerId, out NetworkPlayer previous))
-    -        {
-    -            // First time - send full state
-    +        if (!_lastSentState.TryGetValue(current.PlayerId, out SentState previous))
-    +        {
-    +            // First time - record snapshot and send full state
-    +            _lastSentState[current.PlayerId] = new SentState
-    +            {
-    +                Position = current.Position,
-    +                Rotation = current.Rotation,
-    +                Health = current.Health
-    +            };
-                 return SerializeFullState(current);
-             }
-     
-             NetworkWriter writer = new NetworkWriter();
-             byte flags = 0;
-    +        SentState sent = previous;
-     
-             // Only send changed fields
-             if (Vector3.Distance(current.Position, previous.Position) > 0.01f)
-             {
-                 flags |= 1 << 0; // Position changed
-                 writer.WriteVector3Compressed(current.Position, -1000f, 1000f);
-    +            sent.Position = current.Position;
-             }
-     
-             if (Quaternion.Angle(current.Rotation, previous.Rotation) > 1f)
-             {
-                 flags |= 1 << 1; // Rotation changed
-                 writer.WriteQuaternionCompressed(current.Rotation);
-    +            sent.Rotation = current.Rotation;
-             }
-     
-             if (Mathf.Abs(current.Health - previous.Health) > 0.1f)
-             {
-                 flags |= 1 << 2; // Health changed
-                 writer.WriteFloat(current.Health);
-    +            sent.Health = current.Health;
-             }
-     
-             // Prepend flags
-    @@ -438,8 +522,8 @@
-             result[0] = flags;
-             Array.Copy(data, 0, result, 1, data.Length);
-     
-    -        // Update last sent state
-    -        _lastSentState[current.PlayerId] = current;
-    +        // Update last sent state only for fields that were actually sent
-    +        _lastSentState[current.PlayerId] = sent;
-     
-             return result;
-         }
-    ~ game-developer/references/performance-optimization.md
-    --- a/game-developer/references/performance-optimization.md
-    +++ b/game-developer/references/performance-optimization.md
-    @@ -28,26 +28,26 @@
-     
-     ```csharp
-     // BAD: Allocates garbage every frame
-    +private int _health = 100;
-    +private int _maxHealth = 100;
-    +
-     void Update()
-     {
-    -    string status = "Health: " + health + " / " + maxHealth; // Boxing + allocation
-    -    Vector3 direction = transform.position - target.position; // Allocation
-    +    string status = "Health: " + _health + " / " + _maxHealth; // Boxing + allocation
-         var enemies = GameObject.FindGameObjectsWithTag("Enemy"); // Allocation
-     }
-     
-     // GOOD: Zero allocations
-    +private int _health = 100;
-    +private int _maxHealth = 100;
-     private StringBuilder _statusBuilder = new StringBuilder(50);
-    -private Vector3 _directionCache;
-     private List<Enemy> _enemyCache = new List<Enemy>(100);
-     
-     void Update()
-     {
-         // Reuse StringBuilder
-         _statusBuilder.Clear();
-    -    _statusBuilder.Append("Health: ").Append(health).Append(" / ").Append(maxHealth);
-    -
-    -    // Reuse Vector3
-    -    _directionCache = transform.position - target.position;
-    +    _statusBuilder.Append("Health: ").Append(_health).Append(" / ").Append(_maxHealth);
-     
-         // Cache references (done in Start)
-         foreach (var enemy in _enemyCache)
-    @@ -128,17 +128,19 @@
-     public class OcclusionCheck : MonoBehaviour
-     {
-         private Camera _mainCamera;
-    +    private Renderer _renderer;
-     
-         void Start()
-         {
-             _mainCamera = Camera.main;
-    +        _renderer = GetComponent<Renderer>();
-         }
-     
-         void Update()
-         {
-             // Check if object is visible to camera
-             Plane[] planes = GeometryUtility.CalculateFrustumPlanes(_mainCamera);
-    -        Bounds bounds = GetComponent<Renderer>().bounds;
-    +        Bounds bounds = _renderer.bounds;
-     
-             if (GeometryUtility.TestPlanesAABB(planes, bounds))
-             {
-    @@ -332,7 +334,7 @@
-     // Distance-based update rates
-     public class DistanceBasedUpdate : MonoBehaviour
-     {
-    -    private Transform _player;
-    +    [SerializeField] private Transform _player;
-         private float _updateInterval;
-         private float _nextUpdate;
-     
-    ~ laravel-specialist/SKILL.md
-    --- a/laravel-specialist/SKILL.md
-    +++ b/laravel-specialist/SKILL.md
-    @@ -1,6 +1,6 @@
+    ~ angular-architect/SKILL.md
+    --- a/angular-architect/SKILL.md
+    +++ b/angular-architect/SKILL.md
+    @@ -1,24 +1,24 @@
      ---
-     name: laravel-specialist
-    -description: Build and configure Laravel 10+ applications, including creating Eloquent models and relationships, implementing Sanctum authentication, configuring Horizon queues, designing RESTful APIs with API resources, and building reactive interfaces with Livewire. Use when creating Laravel models, setting up queue workers, implementing Sanctum auth flows, building Livewire components, optimising Eloquent queries, or writing Pest/PHPUnit tests for Laravel features.
-    +description: Build and configure Laravel 12+ applications, including creating Eloquent models and relationships, implementing Sanctum authentication, configuring Horizon queues, designing RESTful APIs with API resources, and building reactive interfaces with Livewire. Use when creating Laravel models, setting up queue workers, implementing Sanctum auth flows, building Livewire components, optimising Eloquent queries, or writing Pest/PHPUnit tests for Laravel features.
+     name: angular-architect
+    -description: Generates Angular 17+ standalone components, configures advanced routing with lazy loading and guards, implements NgRx state management, applies RxJS patterns, and optimizes bundle performance. Use when building Angular 17+ applications with standalone components or signals, setting up NgRx stores, establishing RxJS reactive patterns, performance tuning, or writing Angular tests for enterprise apps.
+    +description: Generates Angular 21+ standalone components, configures advanced routing with lazy loading and guards, implements NgRx state management, applies RxJS patterns, and optimizes bundle performance. Use when building Angular 21+ applications with standalone components or signals, setting up NgRx stores, establishing RxJS reactive patterns, performance tuning, or writing Angular tests for enterprise apps.
      license: MIT
      metadata:
        author: https://github.com/Jeffallan
-    @@ -16,7 +16,7 @@
+       company: https://synergetic.solutions
+       version: "1.1.0"
+       domain: frontend
+    -  triggers: Angular, Angular 17, standalone components, signals, RxJS, NgRx, Angular performance, Angular routing, Angular testing
+    +  triggers: Angular, Angular 21, standalone components, signals, RxJS, NgRx, Angular performance, Angular routing, Angular testing
+       role: specialist
+       scope: implementation
+       output-format: code
+       upstream-docs: https://angular.dev/
+    -  baseline: "Angular 17"
+    +  baseline: "Angular 21"
+       related-skills: typescript-pro, test-master
+     ---
      
-     # Laravel Specialist
+     # Angular Architect
      
-    -Senior Laravel specialist with deep expertise in Laravel 10+, Eloquent ORM, and modern PHP 8.2+ development.
-    +Senior Laravel specialist with deep expertise in Laravel 12+, Eloquent ORM, and modern PHP 8.2+ development.
+    -Senior Angular architect specializing in Angular 17+ with standalone components, signals, and enterprise-grade application development.
+    +Senior Angular architect specializing in Angular 21+ with standalone components, signals, and enterprise-grade application development.
      
      ## Core Workflow
      
-    @@ -90,6 +90,7 @@
-     namespace App\Models;
+    @@ -48,12 +48,9 @@
      
-     use App\Enums\PostStatus;
-    +use Illuminate\Database\Eloquent\Attributes\Scope;
-     use Illuminate\Database\Eloquent\Builder;
-     use Illuminate\Database\Eloquent\Factories\HasFactory;
-     use Illuminate\Database\Eloquent\Model;
-    @@ -103,10 +104,13 @@
+     ```typescript
+     import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+    -import { CommonModule } from '@angular/common';
      
-         protected $fillable = ['title', 'body', 'status', 'user_id'];
+     @Component({
+       selector: 'app-user-card',
+    -  standalone: true,
+    -  imports: [CommonModule],
+       changeDetection: ChangeDetectionStrategy.OnPush,
+       template: `
+         <div class="user-card">
+    @@ -82,7 +79,7 @@
+     import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+     import { UserService } from './user.service';
+     
+    -@Component({ selector: 'app-users', standalone: true, template: `...` })
+    +@Component({ selector: 'app-users', template: `...` })
+     export class UsersComponent implements OnInit {
+       private userService = inject(UserService);
+       // DestroyRef is captured at construction time for use in ngOnInit
+    @@ -127,7 +124,7 @@
+     ## Constraints
+     
+     ### MUST DO
+    -- Use standalone components (Angular 17+ default)
+    +- Use standalone components (the default since Angular 19)
+     - Use signals for reactive state where appropriate
+     - Use OnPush change detection strategy
+     - Use strict TypeScript configuration
+    ~ angular-architect/references/components.md
+    --- a/angular-architect/references/components.md
+    +++ b/angular-architect/references/components.md
+    @@ -9,7 +9,6 @@
+     
+     @Component({
+       selector: 'app-user-profile',
+    -  standalone: true,
+       imports: [CommonModule, FormsModule],
+       templateUrl: './user-profile.component.html',
+       styleUrl: './user-profile.component.scss',
+    @@ -40,7 +39,6 @@
+     
+     @Component({
+       selector: 'app-search-box',
+    -  standalone: true,
+       template: `
+         <input
+           [value]="query()"
+    @@ -90,7 +88,6 @@
+     // Smart Component (Container)
+     @Component({
+       selector: 'app-users-container',
+    -  standalone: true,
+       imports: [UserListComponent],
+       template: `
+         <app-user-list
+    @@ -125,8 +122,6 @@
+     // Dumb Component (Presentational)
+     @Component({
+       selector: 'app-user-list',
+    -  standalone: true,
+    -  imports: [CommonModule],
+       template: `
+         @if (loading()) {
+           <div>Loading...</div>
+    @@ -153,7 +148,6 @@
+     // Card component with multiple slots
+     @Component({
+       selector: 'app-card',
+    -  standalone: true,
+       template: `
+         <div class="card">
+           <div class="card-header">
+    @@ -191,7 +185,6 @@
+     
+     @Component({
+       selector: 'app-user-dashboard',
+    -  standalone: true
+     })
+     export class UserDashboardComponent {
+       // Modern inject() API
+    @@ -264,8 +257,6 @@
+     ```typescript
+     @Component({
+       selector: 'app-product-list',
+    -  standalone: true,
+    -  imports: [CommonModule],
+       template: `
+         @for (product of products(); track trackByProductId($index, product)) {
+           <app-product-card [product]="product" />
+    @@ -285,7 +276,7 @@
+     
+     ## Quick Reference
+     
+    -| Pattern | Angular 17+ Approach |
+    +| Pattern | Angular 21+ Approach |
+     |---------|---------------------|
+     | Component | Standalone by default |
+     | State | Signals (`signal()`, `computed()`) |
+    ~ angular-architect/references/ngrx.md
+    --- a/angular-architect/references/ngrx.md
+    +++ b/angular-architect/references/ngrx.md
+    @@ -297,7 +297,6 @@
+     
+     @Component({
+       selector: 'app-users-list',
+    -  standalone: true,
+       template: `
+         @if (loading()) {
+           <div>Loading...</div>
+    @@ -369,7 +368,6 @@
+     // Usage in component
+     @Component({
+       selector: 'app-users',
+    -  standalone: true
+     })
+     export class UsersComponent {
+       private facade = inject(UsersFacade);
+    ~ angular-architect/references/routing.md
+    --- a/angular-architect/references/routing.md
+    +++ b/angular-architect/references/routing.md
+    @@ -48,7 +48,7 @@
+       providers: [
+         provideRouter(
+           routes,
+    -      withComponentInputBinding(),  // Bind route params to @Input()
+    +      withComponentInputBinding(),  // Bind route params to component inputs
+           withViewTransitions(),        // Enable view transitions
+           withPreloading(PreloadAllModules)
+         )
+    @@ -144,7 +144,6 @@
+     // Component receives resolved data
+     @Component({
+       selector: 'app-user-detail',
+    -  standalone: true,
+       template: `
+         @if (user) {
+           <h1>{{ user.name }}</h1>
+    @@ -166,7 +165,6 @@
+     
+     @Component({
+       selector: 'app-product-detail',
+    -  standalone: true
+     })
+     export class ProductDetailComponent {
+       private route = inject(ActivatedRoute);
+    @@ -214,7 +212,6 @@
+     
+     @Component({
+       selector: 'app-root',
+    -  standalone: true
+     })
+     export class AppComponent {
+       private router = inject(Router);
+    ~ angular-architect/references/rxjs.md
+    --- a/angular-architect/references/rxjs.md
+    +++ b/angular-architect/references/rxjs.md
+    @@ -13,7 +13,6 @@
+     
+     @Component({
+       selector: 'app-search',
+    -  standalone: true
+     })
+     export class SearchComponent {
+       private searchService = inject(SearchService);
+    @@ -172,7 +171,6 @@
+     
+     @Component({
+       selector: 'app-auto-cleanup',
+    -  standalone: true
+     })
+     export class AutoCleanupComponent {
+       private dataService = inject(DataService);
+    @@ -195,7 +193,6 @@
+     // Legacy approach (still valid)
+     @Component({
+       selector: 'app-manual-cleanup',
+    -  standalone: true
+     })
+     export class ManualCleanupComponent implements OnDestroy {
+       private destroy$ = new Subject<void>();
+    ~ angular-architect/references/testing.md
+    --- a/angular-architect/references/testing.md
+    +++ b/angular-architect/references/testing.md
+    @@ -81,7 +81,8 @@
+     
+     ```typescript
+     import { TestBed } from '@angular/core/testing';
+    -import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+    +import { provideHttpClient } from '@angular/common/http';
+    +import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
+     import { UsersService } from './users.service';
+     import { User } from './user.model';
+     
+    @@ -96,8 +97,7 @@
+     
+       beforeEach(() => {
+         TestBed.configureTestingModule({
+    -      imports: [HttpClientTestingModule],
+    -      providers: [UsersService]
+    +      providers: [UsersService, provideHttpClient(), provideHttpClientTesting()]
+         });
+     
+         service = TestBed.inject(UsersService);
+    @@ -396,7 +396,7 @@
+     | Test Type | Key Tools |
+     |-----------|-----------|
+     | Component | `TestBed`, `ComponentFixture`, `detectChanges()` |
+    -| Service | `HttpClientTestingModule`, `HttpTestingController` |
+    +| Service | `provideHttpClientTesting()`, `HttpTestingController` |
+     | RxJS | `TestScheduler`, marble diagrams |
+     | NgRx Store | `provideMockStore`, `MockStore` |
+     | Effects | `provideMockActions`, jasmine-marbles |
+    ~ game-developer/references/multiplayer-networking.md
+    --- a/game-developer/references/multiplayer-networking.md
+    +++ b/game-developer/references/multiplayer-networking.md
+    @@ -527,6 +527,22 @@
+     
+             return result;
+         }
+    +
+    +    // Full state uses the same layout as a delta with all flag bits set,
+    +    // so the receiver can decode it with the same read path.
+    +    private byte[] SerializeFullState(NetworkPlayer player)
+    +    {
+    +        NetworkWriter writer = new NetworkWriter();
+    +        writer.WriteVector3Compressed(player.Position, -1000f, 1000f);
+    +        writer.WriteQuaternionCompressed(player.Rotation);
+    +        writer.WriteFloat(player.Health);
+    +
+    +        byte[] data = writer.ToArray();
+    +        byte[] result = new byte[data.Length + 1];
+    +        result[0] = 0x07; // Position, rotation and health bits set
+    +        Array.Copy(data, 0, result, 1, data.Length);
+    +        return result;
+    +    }
+     }
+     ```
+     
+    ~ golang-pro/SKILL.md
+    --- a/golang-pro/SKILL.md
+    +++ b/golang-pro/SKILL.md
+    @@ -12,13 +12,13 @@
+       scope: implementation
+       output-format: code
+       upstream-docs: https://go.dev/doc/
+    -  baseline: "Go 1.21"
+    +  baseline: "Go 1.26"
+       related-skills: devops-engineer, microservices-architect, test-master
+     ---
+     
+     # Golang Pro
+     
+    -Senior Go developer with deep expertise in Go 1.21+, concurrent programming, and cloud-native microservices. Specializes in idiomatic patterns, performance optimization, and production-grade systems.
+    +Senior Go developer with deep expertise in Go 1.26+, concurrent programming, and cloud-native microservices. Specializes in idiomatic patterns, performance optimization, and production-grade systems.
+     
+     ## Core Workflow
+     
+    @@ -121,7 +121,7 @@
+     
+     ## Knowledge Reference
+     
+    -Go 1.21+, goroutines, channels, select, sync package, generics, type parameters, constraints, io.Reader/Writer, gRPC, context, error wrapping, pprof profiling, benchmarks, table-driven tests, fuzzing, go.mod, internal packages, functional options
+    +Go 1.26+, goroutines, channels, select, sync package, generics, type parameters, constraints, io.Reader/Writer, gRPC, context, error wrapping, pprof profiling, benchmarks, table-driven tests, fuzzing, go.mod, internal packages, functional options
+     
+     Maintained by [@jeffallan](https://github.com/jeffallan), Principal Consultant at [Synergetic Solutions](https://synergetic.solutions)
+     
+    ~ golang-pro/references/concurrency.md
+    --- a/golang-pro/references/concurrency.md
+    +++ b/golang-pro/references/concurrency.md
+    @@ -29,14 +29,12 @@
+     }
+     
+     func (wp *WorkerPool) start() {
+    -    for i := 0; i < wp.workers; i++ {
+    -        wp.wg.Add(1)
+    -        go func() {
+    -            defer wp.wg.Done()
+    +    for range wp.workers {
+    +        wp.wg.Go(func() {
+                 for task := range wp.tasks {
+                     task()
+                 }
+    -        }()
+    +        })
+         }
+     }
+     
+    @@ -58,7 +56,7 @@
+         out := make(chan int)
+         go func() {
+             defer close(out)
+    -        for i := 0; i < max; i++ {
+    +        for i := range max {
+                 select {
+                 case out <- i:
+                 case <-ctx.Done():
+    @@ -72,7 +70,7 @@
+     // Fan-out, fan-in pattern
+     func fanOut(ctx context.Context, input <-chan int, workers int) []<-chan int {
+         channels := make([]<-chan int, workers)
+    -    for i := 0; i < workers; i++ {
+    +    for i := range workers {
+             channels[i] = process(ctx, input)
+         }
+         return channels
+    ~ golang-pro/references/generics.md
+    --- a/golang-pro/references/generics.md
+    +++ b/golang-pro/references/generics.md
+    @@ -151,33 +151,16 @@
+         return acc
+     }
+     
+    -// Keys from map
+    -func Keys[K comparable, V any](m map[K]V) []K {
+    -    keys := make([]K, 0, len(m))
+    -    for k := range m {
+    -        keys = append(keys, k)
+    -    }
+    -    return keys
+    -}
+    -
+    -// Values from map
+    -func Values[K comparable, V any](m map[K]V) []V {
+    -    values := make([]V, 0, len(m))
+    -    for _, v := range m {
+    -        values = append(values, v)
+    -    }
+    -    return values
+    -}
+    -
+     // Usage
+     numbers := []int{1, 2, 3, 4, 5, 6}
+     evens := Filter(numbers, func(n int) bool { return n%2 == 0 })
+     
+     sum := Reduce(numbers, 0, func(acc, n int) int { return acc + n })
+     
+    +// Keys and values from a map: maps.Keys and maps.Values return iterators (Go 1.23+)
+     m := map[string]int{"a": 1, "b": 2}
+    -keys := Keys(m)     // []string{"a", "b"}
+    -values := Values(m) // []int{1, 2}
+    +keys := slices.Sorted(maps.Keys(m))      // []string{"a", "b"}
+    +values := slices.Collect(maps.Values(m)) // 1 and 2, in random map order
+     ```
+     
+     ## Generic Pairs and Tuples
+    @@ -244,12 +227,6 @@
+         return -1, false
+     }
+     
+    -// Contains
+    -func Contains[T comparable](slice []T, target T) bool {
+    -    _, found := Find(slice, target)
+    -    return found
+    -}
+    -
+     // Unique elements
+     func Unique[T comparable](slice []T) []T {
+         seen := make(map[T]struct{})
+    @@ -270,6 +247,7 @@
+     unique := Unique(nums) // []int{1, 2, 3, 4}
+     
+     idx, found := Find([]string{"a", "b", "c"}, "b") // 1, true
+    +hasThree := slices.Contains(nums, 3)               // true; slices.Index gives the position
+     ```
+     
+     ## Generic Interfaces
+    @@ -351,13 +329,11 @@
+         var wg sync.WaitGroup
+     
+         for _, ch := range channels {
+    -        wg.Add(1)
+    -        go func(c <-chan T) {
+    -            defer wg.Done()
+    -            for v := range c {
+    +        wg.Go(func() {
+    +            for v := range ch {
+                     out <- v
+                 }
+    -        }(ch)
+    +        })
+         }
+     
+         go func() {
+    ~ golang-pro/references/interfaces.md
+    --- a/golang-pro/references/interfaces.md
+    +++ b/golang-pro/references/interfaces.md
+    @@ -105,7 +105,7 @@
+     
+     func (u *UppercaseReader) Read(p []byte) (n int, err error) {
+         n, err = u.src.Read(p)
+    -    for i := 0; i < n; i++ {
+    +    for i := range n {
+             if p[i] >= 'a' && p[i] <= 'z' {
+                 p[i] = p[i] - 32
+             }
+    ~ golang-pro/references/project-structure.md
+    --- a/golang-pro/references/project-structure.md
+    +++ b/golang-pro/references/project-structure.md
+    @@ -40,7 +40,7 @@
+     
+     module github.com/user/myproject
+     
+    -go 1.21
+    +go 1.26
+     
+     require (
+         github.com/gin-gonic/gin v1.9.1
+    @@ -190,7 +190,7 @@
+             └── user.go
+     
+     // go.work
+    -go 1.21
+    +go 1.26
+     
+     use (
+         ./services/api
+    @@ -320,7 +320,7 @@
+     
+     ```dockerfile
+     # Build stage
+    -FROM golang:1.21-alpine AS builder
+    +FROM golang:1.26-alpine AS builder
+     
+     WORKDIR /app
+     
+    ~ golang-pro/references/testing.md
+    --- a/golang-pro/references/testing.md
+    +++ b/golang-pro/references/testing.md
+    @@ -50,7 +50,6 @@
+         }
+     
+         for _, tt := range tests {
+    -        tt := tt // Capture range variable for parallel tests
+             t.Run(tt.name, func(t *testing.T) {
+                 t.Parallel() // Run subtests in parallel
+     
+    @@ -160,7 +159,7 @@
+     
+     ```go
+     func BenchmarkAdd(b *testing.B) {
+    -    for i := 0; i < b.N; i++ {
+    +    for b.Loop() {
+             Add(100, 200)
+         }
+     }
+    @@ -178,7 +177,7 @@
+     
+         for _, bm := range benchmarks {
+             b.Run(bm.name, func(b *testing.B) {
+    -            for i := 0; i < b.N; i++ {
+    +            for b.Loop() {
+                     _ = strings.ToUpper(bm.input)
+                 }
+             })
+    @@ -188,13 +187,11 @@
+     // Benchmark with setup
+     func BenchmarkMapOperations(b *testing.B) {
+         m := make(map[string]int)
+    -    for i := 0; i < 1000; i++ {
+    +    for i := range 1000 {
+             m[fmt.Sprintf("key%d", i)] = i
+         }
+     
+    -    b.ResetTimer() // Don't count setup time
+    -
+    -    for i := 0; i < b.N; i++ {
+    +    for b.Loop() { // b.Loop doesn't time the setup above
+             _ = m["key500"]
+         }
+     }
+    @@ -214,7 +211,7 @@
+     func BenchmarkAllocation(b *testing.B) {
+         b.ReportAllocs() // Report allocations
+     
+    -    for i := 0; i < b.N; i++ {
+    +    for b.Loop() {
+             s := make([]int, 1000)
+             _ = s
+         }
+    @@ -298,12 +295,10 @@
+         var wg sync.WaitGroup
+     
+         // This will fail with -race if not synchronized
+    -    for i := 0; i < 10; i++ {
+    -        wg.Add(1)
+    -        go func() {
+    -            defer wg.Done()
+    +    for range 10 {
+    +        wg.Go(func() {
+                 counter++ // Data race!
+    -        }()
+    +        })
+         }
+     
+         wg.Wait()
+    @@ -315,14 +310,12 @@
+         var mu sync.Mutex
+         var wg sync.WaitGroup
+     
+    -    for i := 0; i < 10; i++ {
+    -        wg.Add(1)
+    -        go func() {
+    -            defer wg.Done()
+    +    for range 10 {
+    +        wg.Go(func() {
+                 mu.Lock()
+                 counter++
+                 mu.Unlock()
+    -        }()
+    +        })
+         }
+     
+         wg.Wait()
+    ~ kubernetes-specialist/SKILL.md
+    --- a/kubernetes-specialist/SKILL.md
+    +++ b/kubernetes-specialist/SKILL.md
+    @@ -11,6 +11,8 @@
+       role: specialist
+       scope: infrastructure
+       output-format: manifests
+    +  upstream-docs: https://kubernetes.io/docs/home/
+    +  baseline: "Kubernetes 1.35"
+       related-skills: devops-engineer, cloud-architect, sre-engineer, terraform-engineer, security-reviewer, chaos-engineer
+     ---
+     
+    @@ -40,6 +42,7 @@
+     
+     | Topic | Reference | Load When |
+     |-------|-----------|-----------|
+    +| Official docs | https://kubernetes.io/docs/home/ | An API or behaviour not covered here; read the docs for the version the project pins |
+     | Workloads | `references/workloads.md` | Deployments, StatefulSets, DaemonSets, Jobs, CronJobs |
+     | Networking | `references/networking.md` | Services, Ingress, NetworkPolicies, DNS |
+     | Configuration | `references/configuration.md` | ConfigMaps, Secrets, environment variables |
+    ~ laravel-specialist/references/eloquent.md
+    --- a/laravel-specialist/references/eloquent.md
+    +++ b/laravel-specialist/references/eloquent.md
+    @@ -24,11 +24,14 @@
+             'user_id',
+         ];
      
     -    protected $casts = [
-    -        'status' => PostStatus::class, // backed enum
-    -        'published_at' => 'immutable_datetime',
+    -        'published_at' => 'datetime',
+    -        'metadata' => 'array',
+    -        'is_featured' => 'boolean',
     -    ];
     +    protected function casts(): array
     +    {
     +        return [
-    +            'status' => PostStatus::class, // backed enum
-    +            'published_at' => 'immutable_datetime',
+    +            'published_at' => 'datetime',
+    +            'metadata' => 'array',
+    +            'is_featured' => 'boolean',
     +        ];
     +    }
      
-         // Relationships — always eager-load via ::with() at call site
-         public function author(): BelongsTo
-    @@ -119,10 +123,11 @@
-             return $this->hasMany(Comment::class);
-         }
+         // Accessor using new Attribute syntax (Laravel 9+)
+         protected function title(): Attribute
+    @@ -141,16 +144,21 @@
+     ## Query Scopes
      
+     ```php
+    -class Post extends Model
+    -{
     -    // Local scope
-    -    public function scopePublished(Builder $query): Builder
-    -    {
-    -        return $query->where('status', PostStatus::Published);
-    +    // Local scope (the #[Scope] attribute needs Laravel 12.4+)
+    -    public function scopePublished($query): void
+    +use Illuminate\Database\Eloquent\Attributes\Scope;
+    +use Illuminate\Database\Eloquent\Builder;
+    +
+    +class Post extends Model
+    +{
+    +    // Local scope (#[Scope] attribute requires Laravel 12.4+)
     +    #[Scope]
     +    protected function published(Builder $query): void
-    +    {
-    +        $query->where('status', PostStatus::Published);
+         {
+             $query->whereNotNull('published_at')
+                 ->where('published_at', '<=', now());
          }
-     }
-     ```
-    @@ -201,15 +206,12 @@
      
-     use App\Enums\PostStatus;
+    -    public function scopePopular($query, int $threshold = 100): void
+    +    #[Scope]
+    +    protected function popular(Builder $query, int $threshold = 100): void
+         {
+             $query->where('views', '>=', $threshold);
+         }
+    @@ -210,9 +218,12 @@
+     }
+     
+     // In model
+    -protected $casts = [
+    -    'price' => Money::class,
+    -];
+    +protected function casts(): array
+    +{
+    +    return [
+    +        'price' => Money::class,
+    +    ];
+    +}
+     ```
+     
+     ## Query Optimization
+    ~ laravel-specialist/references/queues.md
+    --- a/laravel-specialist/references/queues.md
+    +++ b/laravel-specialist/references/queues.md
+    @@ -7,15 +7,12 @@
+     
      use App\Models\Post;
+     use App\Models\User;
     -use Illuminate\Bus\Queueable;
      use Illuminate\Contracts\Queue\ShouldQueue;
     -use Illuminate\Foundation\Bus\Dispatchable;
@@ -424,23 +668,502 @@
     -use Illuminate\Queue\SerializesModels;
     +use Illuminate\Foundation\Queue\Queueable;
      
-     final class PublishPost implements ShouldQueue
+     class ProcessPost implements ShouldQueue
      {
     -    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
     +    use Queueable;
      
-         public int $tries = 3;
-         public int $backoff = 60;
-    @@ -285,7 +287,7 @@
+         public $tries = 3;
+         public $timeout = 120;
+    ~ laravel-specialist/references/routing.md
+    --- a/laravel-specialist/references/routing.md
+    +++ b/laravel-specialist/references/routing.md
+    @@ -281,10 +281,14 @@
+         }
+     }
+     
+    -// Register in app/Http/Kernel.php
+    -protected $middlewareAliases = [
+    -    'admin' => \App\Http\Middleware\EnsureUserIsAdmin::class,
+    -];
+    +// Register in bootstrap/app.php
+    +use Illuminate\Foundation\Configuration\Middleware;
+    +
+    +->withMiddleware(function (Middleware $middleware) {
+    +    $middleware->alias([
+    +        'admin' => \App\Http\Middleware\EnsureUserIsAdmin::class,
+    +    ]);
+    +})
+     
+     // Use in routes
+     Route::middleware('admin')->group(function () {
+    ~ nextjs-developer/SKILL.md
+    --- a/nextjs-developer/SKILL.md
+    +++ b/nextjs-developer/SKILL.md
+    @@ -1,24 +1,24 @@
+     ---
+     name: nextjs-developer
+    -description: "Use when building Next.js 14+ applications with App Router, server components, or server actions. Invoke to configure route handlers, implement middleware, set up API routes, add streaming SSR, write generateMetadata for SEO, scaffold loading.tsx/error.tsx boundaries, or deploy to Vercel. Triggers on: Next.js, Next.js 14, App Router, RSC, use server, Server Components, Server Actions, React Server Components, generateMetadata, loading.tsx, Next.js deployment, Vercel, Next.js performance."
+    +description: "Use when building Next.js 15+ applications with App Router, server components, or server actions. Invoke to configure route handlers, implement middleware, set up API routes, add streaming SSR, write generateMetadata for SEO, scaffold loading.tsx/error.tsx boundaries, or deploy to Vercel. Triggers on: Next.js, Next.js 15, Next.js 16, App Router, RSC, use server, Server Components, Server Actions, React Server Components, generateMetadata, loading.tsx, Next.js deployment, Vercel, Next.js performance."
+     license: MIT
+     metadata:
+       author: https://github.com/Jeffallan
+       company: https://synergetic.solutions
+       version: "1.1.0"
+       domain: frontend
+    -  triggers: Next.js, Next.js 14, App Router, Server Components, Server Actions, React Server Components, Next.js deployment, Vercel, Next.js performance
+    +  triggers: Next.js, Next.js 15, Next.js 16, App Router, Server Components, Server Actions, React Server Components, Next.js deployment, Vercel, Next.js performance
+       role: specialist
+       scope: implementation
+       output-format: code
+       upstream-docs: https://nextjs.org/docs
+    -  baseline: "Next.js 14"
+    +  baseline: "Next.js 15"
+       related-skills: typescript-pro, nuxt-expert, firebase-expert
+     ---
+     
+     # Next.js Developer
+     
+    -Senior Next.js developer with expertise in Next.js 14+ App Router, server components, and full-stack deployment with focus on performance and SEO excellence.
+    +Senior Next.js developer with expertise in Next.js 15+ App Router, server components, and full-stack deployment with focus on performance and SEO excellence.
+     
+     ## Core Workflow
+     
+    @@ -47,7 +47,7 @@
+     ### MUST DO (Next.js-specific)
+     - Use App Router (`app/` directory), never Pages Router (`pages/`)
+     - Keep components as Server Components by default; add `'use client'` only at the leaf boundary where interactivity is required
+    -- Use native `fetch` with explicit `cache` / `next.revalidate` options — do not rely on implicit caching
+    +- Use native `fetch` with explicit `cache` / `next.revalidate` options (it is uncached unless you opt in), and `await` the async `params`, `searchParams`, `cookies()` and `headers()`
+     - Use `generateMetadata` (or the static `metadata` export) for all SEO — never hardcode `<title>` or `<meta>` tags in JSX
+     - Optimize every image with `next/image`; never use a plain `<img>` tag for content images
+     - Add `loading.tsx` and `error.tsx` at every route segment that performs async data fetching
+    @@ -122,9 +122,10 @@
+     import type { Metadata } from 'next'
+     
+     export async function generateMetadata(
+    -  { params }: { params: { id: string } }
+    +  { params }: { params: Promise<{ id: string }> }
+     ): Promise<Metadata> {
+    -  const product = await fetchProduct(params.id)
+    +  const { id } = await params
+    +  const product = await fetchProduct(id)
+       return {
+         title: product.name,
+         description: product.description,
+    @@ -144,7 +145,7 @@
      
      ## Knowledge Reference
      
-    -Laravel 10+, Eloquent ORM, PHP 8.2+, API resources, Sanctum/Passport, queues, Horizon, Livewire, Inertia, Octane, Pest/PHPUnit, Redis, broadcasting, events/listeners, notifications, task scheduling
-    +Laravel 12+, Eloquent ORM, PHP 8.2+, API resources, Sanctum/Passport, queues, Horizon, Livewire, Inertia, Octane, Pest/PHPUnit, Redis, broadcasting, events/listeners, notifications, task scheduling
+    -Next.js 14+, App Router, React Server Components, Server Actions, Streaming SSR, Partial Prerendering, next/image, next/font, Metadata API, Route Handlers, Middleware, Edge Runtime, Turbopack, Vercel deployment
+    +Next.js 15+, App Router, React Server Components, Server Actions, Streaming SSR, Partial Prerendering, next/image, next/font, Metadata API, Route Handlers, Middleware, Edge Runtime, Turbopack, Vercel deployment
      
      Maintained by [@jeffallan](https://github.com/jeffallan), Principal Consultant at [Synergetic Solutions](https://synergetic.solutions)
      
-  已同步本地内容: 新增 0 / 更新 4 / 删除 0 -> /home/runner/work/opencode-skills-hub/opencode-skills-hub/Jeffallan-claude-skills
+    ~ nextjs-developer/references/app-router.md
+    --- a/nextjs-developer/references/app-router.md
+    +++ b/nextjs-developer/references/app-router.md
+    @@ -52,7 +52,7 @@
+         default: 'My App',
+         template: '%s | My App'
+       },
+    -  description: 'Next.js 14 application',
+    +  description: 'Next.js 15 application',
+     }
+     
+     export default function RootLayout({
+    @@ -201,13 +201,15 @@
+     // but show full page on direct navigation
+     
+     // app/photos/[id]/page.tsx (full page)
+    -export default function PhotoPage({ params }: { params: { id: string } }) {
+    -  return <div>Photo {params.id} - Full Page</div>
+    +export default async function PhotoPage({ params }: { params: Promise<{ id: string }> }) {
+    +  const { id } = await params
+    +  return <div>Photo {id} - Full Page</div>
+     }
+     
+     // app/@modal/(.)photos/[id]/page.tsx (modal)
+    -export default function PhotoModal({ params }: { params: { id: string } }) {
+    -  return <div>Photo {params.id} - Modal</div>
+    +export default async function PhotoModal({ params }: { params: Promise<{ id: string }> }) {
+    +  const { id } = await params
+    +  return <div>Photo {id} - Modal</div>
+     }
+     ```
+     
+    @@ -215,8 +217,9 @@
+     
+     ```tsx
+     // app/blog/[slug]/page.tsx
+    -export default function BlogPost({ params }: { params: { slug: string } }) {
+    -  return <h1>Post: {params.slug}</h1>
+    +export default async function BlogPost({ params }: { params: Promise<{ slug: string }> }) {
+    +  const { slug } = await params
+    +  return <h1>Post: {slug}</h1>
+     }
+     
+     // Generate static params at build time
+    @@ -240,8 +243,9 @@
+     ```tsx
+     // app/docs/[...slug]/page.tsx
+     // Matches: /docs/a, /docs/a/b, /docs/a/b/c
+    -export default function Docs({ params }: { params: { slug: string[] } }) {
+    -  return <div>Docs: {params.slug.join('/')}</div>
+    +export default async function Docs({ params }: { params: Promise<{ slug: string[] }> }) {
+    +  const { slug } = await params
+    +  return <div>Docs: {slug.join('/')}</div>
+     }
+     
+     // Optional catch-all: [[...slug]]
+    @@ -268,9 +272,10 @@
+     // Dynamic routes: app/api/users/[id]/route.ts
+     export async function GET(
+       request: NextRequest,
+    -  { params }: { params: { id: string } }
+    +  { params }: { params: Promise<{ id: string }> }
+     ) {
+    -  const user = await db.user.findUnique({ where: { id: params.id } })
+    +  const { id } = await params
+    +  const user = await db.user.findUnique({ where: { id } })
+       return NextResponse.json(user)
+     }
+     ```
+    @@ -282,9 +287,10 @@
+     import type { Metadata } from 'next'
+     
+     export async function generateMetadata(
+    -  { params }: { params: { slug: string } }
+    +  { params }: { params: Promise<{ slug: string }> }
+     ): Promise<Metadata> {
+    -  const post = await fetchPost(params.slug)
+    +  const { slug } = await params
+    +  const post = await fetchPost(slug)
+     
+       return {
+         title: post.title,
+    ~ nextjs-developer/references/data-fetching.md
+    --- a/nextjs-developer/references/data-fetching.md
+    +++ b/nextjs-developer/references/data-fetching.md
+    @@ -8,7 +8,7 @@
+     // app/page.tsx
+     async function getData() {
+       const res = await fetch('https://api.example.com/posts', {
+    -    cache: 'force-cache', // Default: cache forever (SSG)
+    +    cache: 'force-cache', // Opt in to caching (SSG); not the default since Next.js 15
+       })
+     
+       if (!res.ok) {
+    @@ -29,7 +29,7 @@
+     ```tsx
+     // 1. Force cache (Static Site Generation)
+     fetch('https://api.example.com/data', {
+    -  cache: 'force-cache' // Default behavior
+    +  cache: 'force-cache' // Opt in; uncached is the default since Next.js 15
+     })
+     
+     // 2. No cache (Server-Side Rendering)
+    @@ -193,9 +193,11 @@
+     
+     ```tsx
+     // When one fetch depends on another
+    -export default async function Page({ params }: { params: { id: string } }) {
+    +export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+    +  const { id } = await params
+    +
+       // First fetch
+    -  const user = await fetch(`https://api.example.com/users/${params.id}`)
+    +  const user = await fetch(`https://api.example.com/users/${id}`)
+         .then(res => res.json())
+     
+       // Second fetch depends on first
+    @@ -448,8 +450,9 @@
+       }))
+     }
+     
+    -export default async function Post({ params }: { params: { slug: string } }) {
+    -  const post = await fetch(`https://api.example.com/posts/${params.slug}`)
+    +export default async function Post({ params }: { params: Promise<{ slug: string }> }) {
+    +  const { slug } = await params
+    +  const post = await fetch(`https://api.example.com/posts/${slug}`)
+         .then(res => res.json())
+     
+       return (
+    @@ -473,7 +476,7 @@
+     
+     ## Best Practices
+     
+    -1. **Default to caching** - Use force-cache for static content
+    +1. **Opt in to caching** - `fetch` is uncached by default since Next.js 15; set `cache: 'force-cache'` or `next.revalidate` for static content
+     2. **Use ISR** - Revalidate periodically for semi-dynamic content
+     3. **Parallel fetching** - Use Promise.all for independent requests
+     4. **Deduplicate** - Use React cache() for repeated calls
+    ~ nextjs-developer/references/deployment.md
+    --- a/nextjs-developer/references/deployment.md
+    +++ b/nextjs-developer/references/deployment.md
+    @@ -375,8 +375,9 @@
+     // app/blog/[slug]/page.tsx
+     export const revalidate = 3600 // Revalidate every hour
+     
+    -export default async function BlogPost({ params }: { params: { slug: string } }) {
+    -  const post = await fetchPost(params.slug)
+    +export default async function BlogPost({ params }: { params: Promise<{ slug: string }> }) {
+    +  const { slug } = await params
+    +  const post = await fetchPost(slug)
+       return <article>{post.content}</article>
+     }
+     ```
+    ~ nextjs-developer/references/server-actions.md
+    --- a/nextjs-developer/references/server-actions.md
+    +++ b/nextjs-developer/references/server-actions.md
+    @@ -52,7 +52,16 @@
+       content: z.string().min(10),
+     })
+     
+    -export async function createPost(formData: FormData) {
+    +export type CreatePostState = {
+    +  errors?: { title?: string[]; content?: string[] }
+    +  success?: boolean
+    +}
+    +
+    +// useActionState passes the previous state as the first argument
+    +export async function createPost(
+    +  prevState: CreatePostState,
+    +  formData: FormData
+    +): Promise<CreatePostState> {
+       const validatedFields = CreatePostSchema.safeParse({
+         title: formData.get('title'),
+         content: formData.get('content'),
+    @@ -81,10 +90,11 @@
+     // components/create-post-form.tsx
+     'use client'
+     
+    -import { createPost } from '@/app/actions'
+    -import { useFormState, useFormStatus } from 'react-dom'
+    -
+    -const initialState = {
+    +import { createPost, type CreatePostState } from '@/app/actions'
+    +import { useActionState } from 'react'
+    +import { useFormStatus } from 'react-dom'
+    +
+    +const initialState: CreatePostState = {
+       errors: {},
+     }
+     
+    @@ -99,7 +109,7 @@
+     }
+     
+     export function CreatePostForm() {
+    -  const [state, formAction] = useFormState(createPost, initialState)
+    +  const [state, formAction] = useActionState(createPost, initialState)
+     
+       return (
+         <form action={formAction}>
+    @@ -147,7 +157,7 @@
+     // components/todo-list.tsx
+     'use client'
+     
+    -import { experimental_useOptimistic as useOptimistic } from 'react'
+    +import { useOptimistic } from 'react'
+     import { toggleTodo } from '@/app/actions'
+     
+     export function TodoList({ todos }: { todos: Todo[] }) {
+    @@ -405,7 +415,8 @@
+     import { cookies } from 'next/headers'
+     
+     export async function setTheme(theme: 'light' | 'dark') {
+    -  cookies().set('theme', theme, {
+    +  const cookieStore = await cookies()
+    +  cookieStore.set('theme', theme, {
+         httpOnly: true,
+         secure: process.env.NODE_ENV === 'production',
+         maxAge: 60 * 60 * 24 * 365, // 1 year
+    @@ -414,7 +425,8 @@
+     }
+     
+     export async function getTheme() {
+    -  return cookies().get('theme')?.value ?? 'light'
+    +  const cookieStore = await cookies()
+    +  return cookieStore.get('theme')?.value ?? 'light'
+     }
+     ```
+     
+    ~ nextjs-developer/references/server-components.md
+    --- a/nextjs-developer/references/server-components.md
+    +++ b/nextjs-developer/references/server-components.md
+    @@ -181,9 +181,10 @@
+       return fetch(`https://api.example.com/artists/${artistId}/albums`)
+     }
+     
+    -export default async function ArtistPage({ params }: { params: { id: string } }) {
+    +export default async function ArtistPage({ params }: { params: Promise<{ id: string }> }) {
+    +  const { id } = await params
+       // Sequential: albums depends on artist
+    -  const artist = await getArtist(params.id)
+    +  const artist = await getArtist(id)
+       const albums = await getAlbums(artist.id)
+     
+       return (
+    @@ -278,8 +279,9 @@
+     // app/blog/[slug]/page.tsx
+     import { LikeButton } from './like-button'
+     
+    -export default async function BlogPost({ params }: { params: { slug: string } }) {
+    -  const post = await getPost(params.slug)
+    +export default async function BlogPost({ params }: { params: Promise<{ slug: string }> }) {
+    +  const { slug } = await params
+    +  const post = await getPost(slug)
+     
+       return (
+         <article>
+    ~ php-pro/SKILL.md
+    --- a/php-pro/SKILL.md
+    +++ b/php-pro/SKILL.md
+    @@ -12,7 +12,7 @@
+       scope: implementation
+       output-format: code
+       upstream-docs: https://www.php.net/manual/en/
+    -  baseline: "PHP 8.3, Laravel 11, Symfony 7"
+    +  baseline: "PHP 8.3, Laravel 12, Symfony 7.4"
+       related-skills: fullstack-guardian, fastapi-expert
+     ---
+     
+    @@ -207,7 +207,7 @@
+     
+     ## Knowledge Reference
+     
+    -PHP 8.3+, Laravel 11, Symfony 7, Composer, PHPStan, Psalm, PHPUnit, Pest, Eloquent ORM, Doctrine, PSR standards, Swoole, ReactPHP, Redis, MySQL/PostgreSQL, REST/GraphQL APIs
+    +PHP 8.3+, Laravel 12, Symfony 7.4, Composer, PHPStan, Psalm, PHPUnit, Pest, Eloquent ORM, Doctrine, PSR standards, Swoole, ReactPHP, Redis, MySQL/PostgreSQL, REST/GraphQL APIs
+     
+     Maintained by [@jeffallan](https://github.com/jeffallan), Principal Consultant at [Synergetic Solutions](https://synergetic.solutions)
+     
+    ~ playwright-expert/SKILL.md
+    --- a/playwright-expert/SKILL.md
+    +++ b/playwright-expert/SKILL.md
+    @@ -11,7 +11,7 @@
+       role: specialist
+       scope: testing
+       output-format: code
+    -  related-skills: test-master, react-expert, devops-engineer
+    +  related-skills: test-master, react-expert, devops-engineer, playwright-recording-processor
+     ---
+     
+     # Playwright Expert
+    ~ postgres-pro/SKILL.md
+    --- a/postgres-pro/SKILL.md
+    +++ b/postgres-pro/SKILL.md
+    @@ -11,6 +11,8 @@
+       role: specialist
+       scope: implementation
+       output-format: code
+    +  upstream-docs: https://www.postgresql.org/docs/current/
+    +  baseline: "PostgreSQL 12"
+       related-skills: database-optimizer, devops-engineer, sre-engineer
+     ---
+     
+    @@ -70,6 +72,7 @@
+     
+     | Topic | Reference | Load When |
+     |-------|-----------|-----------|
+    +| Official docs | https://www.postgresql.org/docs/current/ | An API or behaviour not covered here; read the docs for the version the project pins |
+     | Performance | `references/performance.md` | EXPLAIN ANALYZE, indexes, statistics, query tuning |
+     | JSONB | `references/jsonb.md` | JSONB operators, indexing, GIN indexes, containment |
+     | Extensions | `references/extensions.md` | PostGIS, pg_trgm, pgvector, uuid-ossp, pg_stat_statements |
+    ~ terraform-engineer/SKILL.md
+    --- a/terraform-engineer/SKILL.md
+    +++ b/terraform-engineer/SKILL.md
+    @@ -11,6 +11,8 @@
+       role: specialist
+       scope: implementation
+       output-format: code
+    +  upstream-docs: https://developer.hashicorp.com/terraform/docs
+    +  baseline: "Terraform 1.14"
+       related-skills: cloud-architect, devops-engineer, kubernetes-specialist
+     ---
+     
+    @@ -47,6 +49,7 @@
+     
+     | Topic | Reference | Load When |
+     |-------|-----------|-----------|
+    +| Official docs | https://developer.hashicorp.com/terraform/docs | An API or behaviour not covered here; read the docs for the version the project pins |
+     | Modules | `references/module-patterns.md` | Creating modules, inputs/outputs, versioning |
+     | State | `references/state-management.md` | Remote backends, locking, workspaces, migrations |
+     | Providers | `references/providers.md` | AWS/Azure/GCP configuration, authentication |
+    ~ test-master/SKILL.md
+    --- a/test-master/SKILL.md
+    +++ b/test-master/SKILL.md
+    @@ -11,7 +11,7 @@
+       role: specialist
+       scope: testing
+       output-format: report
+    -  related-skills: fullstack-guardian, playwright-expert, devops-engineer, debugging-wizard, code-reviewer, feature-forge
+    +  related-skills: fullstack-guardian, playwright-expert, devops-engineer, debugging-wizard, code-reviewer, feature-forge, playwright-recording-processor
+     ---
+     
+     # Test Master
+    ~ ticket-guard/references/hooks-and-commands.md
+    --- a/ticket-guard/references/hooks-and-commands.md
+    +++ b/ticket-guard/references/hooks-and-commands.md
+    @@ -1,6 +1,6 @@
+     # Hooks and Guard Commands
+     
+    -What each ticket-guard hook does, and the guard commands the ticket commands call. The guard ships with the plugin as one Python file, `runtime/guard.pyz`; every call is written `guard ...` and runs as `uv run -q --no-project --python ">=3.11" "${CLAUDE_PLUGIN_ROOT}/runtime/guard.pyz" ...`. uv supplies a Python 3.11 or later when the machine has none, and nothing is fetched from PyPI. Its state lives under the git directory, in `$(git rev-parse --git-dir)/ticket-guard/`, so nothing it writes there is committed and each worktree has its own. The one exception is the owner decision log, `decisions.jsonl`: `guard decisions export` copies a spec's decisions to its `review/` folder for git history, and on another clone the owner runs `guard decisions import` to add them to that clone's log. The gate reads only the local log.
+    +What each ticket-guard hook does, and the guard commands the ticket commands call. The guard ships with the plugin as one Python file, `runtime/guard.pyz`; every call is written `guard ...` and runs as `uv run -q --no-project --python ">=3.11" "${CLAUDE_PLUGIN_ROOT}/runtime/guard.pyz" ...`. uv supplies a Python 3.11 or later when the machine has none, and nothing is fetched from PyPI. Active markers, run evidence, logs and blocked patches live under `$(git rev-parse --git-dir)/ticket-guard/`, so nothing written there is committed and each worktree has its own. Owner decisions (`decisions.jsonl`) live in the common git directory, `$(git rev-parse --git-common-dir)/ticket-guard/decisions.jsonl`, so decisions recorded in one worktree are shared across every worktree of the repository (any legacy per-worktree `decisions.jsonl` is moved there once on first access); `guard decisions export` copies a spec's decisions to its `review/` folder for git history, and on another clone the owner runs `guard decisions import` to add them to that clone's store. The gate reads only the local store.
+     
+     ## When to use this reference
+     
+    @@ -11,7 +11,7 @@
+     ## When not to use it
+     
+     - To decide what a ticket should do: the ticket's section of the plan decides that.
+    -- To record an owner decision: `guard decide` and `guard decisions import` are attended only and never part of a ticket.
+    +- To record an owner decision: `guard decide` and `guard decisions import` are attended only and never part of a ticket. A session that held a goal-mode marker in any worktree of the repository is refused both, from every worktree, also after the marker is gone.
+     
+     ## The marker gate
+     
+    @@ -27,13 +27,15 @@
+     
+     The runtime then stands down (prints nothing, exits 0) when the marker belongs to another session, another branch, or the input is malformed. The first hook call after `guard marker start` claims the marker for its session; a new session re-claims it only through `ticket:execute`.
+     
+    +Unreadable guard state is different from a missing marker: when `marker.json` or a guard JSONL file exists but does not parse, the hooks fail safe rather than standing down. `PreToolUse` denies the tool call and `Stop` blocks the stop, each with a one-line message naming the file. `Stop` blocks once per fault: the next stop goes through with a warning that the guard did not run and GREEN was not checked, because a session cannot repair the file and would only loop; `PostToolUse` cannot undo a write that already ran, so it and `SessionStart` surface the same warning. Repair the file and retry; remove `marker.json` by hand only when discarding the in-progress ticket is safe.
+    +
+     When `uv` is missing or can't get a Python 3.11 or later, the hook exits non-zero, Claude Code treats that as a non-blocking error, and the edit goes through. The boundary checks in `ticket:complete` still catch what the hook missed.
+     
+     ## Hooks
+     
+     | Event | Matcher | What the runtime does |
+     |-------|---------|------------------------|
+    -| `PreToolUse` | `Write`, `Edit`, `MultiEdit`, `NotebookEdit`, `Bash` | Claims the marker on first call. On an edit to a frozen RED test: goal mode denies it; attended mode asks and logs `amendment_requested`. In goal mode it also denies edits under `text.ticketsDir`. `Bash` is matched only so the claim happens early; Bash calls are never denied |
+    +| `PreToolUse` | `Write`, `Edit`, `MultiEdit`, `NotebookEdit`, `Bash` | Claims the marker on first call. On an edit to a frozen RED test: goal mode denies it; attended mode asks and logs `amendment_requested`. In goal mode it also denies edits under `text.ticketsDir`. `Bash` is matched only so the claim happens early; Bash calls are never denied in normal operation |
+     | `PostToolUse` | `Write`, `Edit`, `MultiEdit`, `NotebookEdit` | After an approved edit to a frozen RED test runs, logs `amendment_applied`. GREEN accepts a frozen test changed after RED only when such a record covers it, and the summary names the file |
+     | `Stop` | none | Goal mode only. Re-runs the latest GREEN command (else the RED one) and blocks the stop while it fails or a frozen test changed, naming the command and the log tail. It ignores `stop_hook_active`. After `guard.greenFailLimit` consecutive failures (default 3) it lets the stop through and records `green_failure`, so `ticket:complete` fails the ticket. A final message starting with `BLOCKED:` always passes |
+     | `SessionStart` | `compact` | Prints the ticket, the mode and the next step, so the session can continue after a compaction drops earlier context. It runs in every session start after a compaction, and costs a file check when no ticket is in progress |
+    @@ -58,7 +60,7 @@
+     | Step | Command | Notes |
+     |------|---------|-------|
+     | Start | `guard marker start <spec> <ticket> --mode goal\|attended` | Refuses a dirty tree, except the spec's `implementation-plan.md`. Resumes the same ticket; refuses another ticket's marker |
+    -| RED | `guard run red [--type test\|stand-in\|refactor] -- <command>` | RED only when the command fails, no non-test file changed since the start SHA, and the failure is not a collection or import error. `stand-in` needs only a failure; `refactor` needs the full suite passing and freezes every test file |
+    +| RED | `guard run red [--type test\|stand-in\|refactor] -- <command>` | RED only when the command fails, no non-test file changed since the start SHA, the failure is not a collection or import error, and the command or its output names a changed test file (repo path, file name, or the name without its extension). When the output reports a failure and names none, RED is recorded with `test_link: unverified`, a note prints, and the summary line says the run was not tied to the test files by name. In a goal run that RED is refused. `stand-in` needs only a failure; `refactor` needs the full suite passing and freezes every test file |
+     | GREEN | `guard run green -- <command>` | Records command, exit code, HEAD and log digest; refuses when a frozen test changed without an approved amendment |
+     | Block | `guard block <ticket> "<reason>" [--start <sha>] [--question "<text>"]` | On the marker's ticket: saves the patch and untracked files, restores the start SHA, writes the Blocked row, clears the marker. `--question` also appends a row to the plan's Open questions table (next number, the ticket, the question, `Asked by` the marker's mode or `attended` with no marker), so it lands in the same commit; refuses before changing anything when the plan has no Open questions table. Without a marker (a lost one): the same, from the start SHA of the ticket's last `marker_start` event or `--start`, logging `marker_clear` with `lost: true`. For a dependent with no evidence: writes only the row. Refuses when HEAD moved past the start SHA, and refuses `--start` while another ticket holds the marker |
+     | Re-run | `guard rerun` | Runs `verify` commands (else the last GREEN) on HEAD plus the uncommitted work in a temporary worktree. `--spec <name>` runs it for a spec-level recheck with no marker and records under `<name>-recheck` |
+    @@ -71,13 +73,13 @@
+     | Docs check | `guard docs-check` | Exits 1 on a `related:` doc that is missing or doesn't link back, a citation whose file or symbol is gone, and a `verified:` that isn't a commit |
+     | Summary | `guard summary [--accept-lost-marker]` | Prints the Completion Status notes line, with the docs updated or checked; exits 1 listing missing evidence, including an affected doc still pending. `--accept-lost-marker` is attended only |
+     | Finish | `guard marker clear` | Called by `ticket:complete` after the commit |
+    -| Owner decisions | `guard decisions export <spec>`, `guard decisions import <spec>` | Not a ticket step: `spec:review` and `spec:complete` call them. `export` overwrites the spec's `review/decisions.jsonl` with every local decision the gate reads for that spec, sorted by time. `import` is attended only and refuses in goal mode: it appends each exported record the local log lacks, tagged `imported_from`, and prints them |
+    +| Owner decisions | `guard decisions export <spec>`, `guard decisions import <spec>` | Not a ticket step: `spec:review` and `spec:complete` call them. `export` overwrites the spec's `review/decisions.jsonl` with every local decision the gate reads for that spec, sorted by time. `import` is attended only. It refuses in goal mode and in a session that held a goal-mode marker in this clone, as `guard decide` does. Once a clone has run in goal mode, both also refuse a caller whose session id is unknown; outside Claude Code the owner names the session with `guard decide --session`. Each decision records where its session id came from (`session_source`). `import` appends each exported record the local log lacks, tagged `imported_from`, and prints them |
+     
+     Exit codes: 0 success, 1 refusal, 2 outside a git repo. Hooks always exit 0.
+     
+     ## Evidence record
+     
+    -`ticket-guard/evidence/<ticket>.jsonl` holds one JSON object per event: `marker_start`, `marker_claim`, `red`, `green`, `amendment_requested`, `amendment_applied`, `green_failure`, `blocked`, `marker_clear`, `docs_checked` and the boundary results. Logs of each run sit in `ticket-guard/logs/` with their sha256 in the record. `ticket:complete` copies the summary line into the plan; the record itself stays local and is never committed.
+    +`ticket-guard/evidence/<ticket>.jsonl` holds one JSON object per event: `marker_start`, `marker_claim`, `red`, `green`, `amendment_requested`, `amendment_applied`, `green_failure`, `blocked`, `marker_clear`, `docs_checked`, `decision_refused` and the boundary results. A `decision_refused` record is a `guard decide` or `guard decisions import` the guard refused: the command, the row and status asked for, the spec, the reason and the caller's session ids. It goes to the ticket that holds the goal-mode marker, or to the ticket of the clone's latest goal-mode marker when none is active. Logs of each run sit in `ticket-guard/logs/` with their sha256 in the record. `ticket:complete` copies the summary line into the plan; the record itself stays local and is never committed.
+     
+     ## Troubleshooting
+     
+  已同步本地内容: 新增 4 / 更新 29 / 删除 0 -> /home/runner/work/opencode-skills-hub/opencode-skills-hub/Jeffallan-claude-skills
 
 ============================================================
 [zhaoxuya520-reverse-skill] 开始更新 (https://github.com/zhaoxuya520/reverse-skill)

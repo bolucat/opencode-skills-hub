@@ -1,6 +1,6 @@
 # Hooks and Guard Commands
 
-What each ticket-guard hook does, and the guard commands the ticket commands call. The guard ships with the plugin as one Python file, `runtime/guard.pyz`; every call is written `guard ...` and runs as `uv run -q --no-project --python ">=3.11" "${CLAUDE_PLUGIN_ROOT}/runtime/guard.pyz" ...`. uv supplies a Python 3.11 or later when the machine has none, and nothing is fetched from PyPI. Its state lives under the git directory, in `$(git rev-parse --git-dir)/ticket-guard/`, so nothing it writes there is committed and each worktree has its own. The one exception is the owner decision log, `decisions.jsonl`: `guard decisions export` copies a spec's decisions to its `review/` folder for git history, and on another clone the owner runs `guard decisions import` to add them to that clone's log. The gate reads only the local log.
+What each ticket-guard hook does, and the guard commands the ticket commands call. The guard ships with the plugin as one Python file, `runtime/guard.pyz`; every call is written `guard ...` and runs as `uv run -q --no-project --python ">=3.11" "${CLAUDE_PLUGIN_ROOT}/runtime/guard.pyz" ...`. uv supplies a Python 3.11 or later when the machine has none, and nothing is fetched from PyPI. Active markers, run evidence, logs and blocked patches live under `$(git rev-parse --git-dir)/ticket-guard/`, so nothing written there is committed and each worktree has its own. Owner decisions (`decisions.jsonl`) live in the common git directory, `$(git rev-parse --git-common-dir)/ticket-guard/decisions.jsonl`, so decisions recorded in one worktree are shared across every worktree of the repository (any legacy per-worktree `decisions.jsonl` is moved there once on first access); `guard decisions export` copies a spec's decisions to its `review/` folder for git history, and on another clone the owner runs `guard decisions import` to add them to that clone's store. The gate reads only the local store.
 
 ## When to use this reference
 
@@ -11,7 +11,7 @@ What each ticket-guard hook does, and the guard commands the ticket commands cal
 ## When not to use it
 
 - To decide what a ticket should do: the ticket's section of the plan decides that.
-- To record an owner decision: `guard decide` and `guard decisions import` are attended only and never part of a ticket.
+- To record an owner decision: `guard decide` and `guard decisions import` are attended only and never part of a ticket. A session that held a goal-mode marker in any worktree of the repository is refused both, from every worktree, also after the marker is gone.
 
 ## The marker gate
 
@@ -27,13 +27,15 @@ A session with no ticket pays about 2 ms per hooked call for the file test (1.9 
 
 The runtime then stands down (prints nothing, exits 0) when the marker belongs to another session, another branch, or the input is malformed. The first hook call after `guard marker start` claims the marker for its session; a new session re-claims it only through `ticket:execute`.
 
+Unreadable guard state is different from a missing marker: when `marker.json` or a guard JSONL file exists but does not parse, the hooks fail safe rather than standing down. `PreToolUse` denies the tool call and `Stop` blocks the stop, each with a one-line message naming the file. `Stop` blocks once per fault: the next stop goes through with a warning that the guard did not run and GREEN was not checked, because a session cannot repair the file and would only loop; `PostToolUse` cannot undo a write that already ran, so it and `SessionStart` surface the same warning. Repair the file and retry; remove `marker.json` by hand only when discarding the in-progress ticket is safe.
+
 When `uv` is missing or can't get a Python 3.11 or later, the hook exits non-zero, Claude Code treats that as a non-blocking error, and the edit goes through. The boundary checks in `ticket:complete` still catch what the hook missed.
 
 ## Hooks
 
 | Event | Matcher | What the runtime does |
 |-------|---------|------------------------|
-| `PreToolUse` | `Write`, `Edit`, `MultiEdit`, `NotebookEdit`, `Bash` | Claims the marker on first call. On an edit to a frozen RED test: goal mode denies it; attended mode asks and logs `amendment_requested`. In goal mode it also denies edits under `text.ticketsDir`. `Bash` is matched only so the claim happens early; Bash calls are never denied |
+| `PreToolUse` | `Write`, `Edit`, `MultiEdit`, `NotebookEdit`, `Bash` | Claims the marker on first call. On an edit to a frozen RED test: goal mode denies it; attended mode asks and logs `amendment_requested`. In goal mode it also denies edits under `text.ticketsDir`. `Bash` is matched only so the claim happens early; Bash calls are never denied in normal operation |
 | `PostToolUse` | `Write`, `Edit`, `MultiEdit`, `NotebookEdit` | After an approved edit to a frozen RED test runs, logs `amendment_applied`. GREEN accepts a frozen test changed after RED only when such a record covers it, and the summary names the file |
 | `Stop` | none | Goal mode only. Re-runs the latest GREEN command (else the RED one) and blocks the stop while it fails or a frozen test changed, naming the command and the log tail. It ignores `stop_hook_active`. After `guard.greenFailLimit` consecutive failures (default 3) it lets the stop through and records `green_failure`, so `ticket:complete` fails the ticket. A final message starting with `BLOCKED:` always passes |
 | `SessionStart` | `compact` | Prints the ticket, the mode and the next step, so the session can continue after a compaction drops earlier context. It runs in every session start after a compaction, and costs a file check when no ticket is in progress |
@@ -58,7 +60,7 @@ All four hooks ship in the plugin's `hooks/hooks.json` (F11, 2026-11-11). They u
 | Step | Command | Notes |
 |------|---------|-------|
 | Start | `guard marker start <spec> <ticket> --mode goal\|attended` | Refuses a dirty tree, except the spec's `implementation-plan.md`. Resumes the same ticket; refuses another ticket's marker |
-| RED | `guard run red [--type test\|stand-in\|refactor] -- <command>` | RED only when the command fails, no non-test file changed since the start SHA, and the failure is not a collection or import error. `stand-in` needs only a failure; `refactor` needs the full suite passing and freezes every test file |
+| RED | `guard run red [--type test\|stand-in\|refactor] -- <command>` | RED only when the command fails, no non-test file changed since the start SHA, the failure is not a collection or import error, and the command or its output names a changed test file (repo path, file name, or the name without its extension). When the output reports a failure and names none, RED is recorded with `test_link: unverified`, a note prints, and the summary line says the run was not tied to the test files by name. In a goal run that RED is refused. `stand-in` needs only a failure; `refactor` needs the full suite passing and freezes every test file |
 | GREEN | `guard run green -- <command>` | Records command, exit code, HEAD and log digest; refuses when a frozen test changed without an approved amendment |
 | Block | `guard block <ticket> "<reason>" [--start <sha>] [--question "<text>"]` | On the marker's ticket: saves the patch and untracked files, restores the start SHA, writes the Blocked row, clears the marker. `--question` also appends a row to the plan's Open questions table (next number, the ticket, the question, `Asked by` the marker's mode or `attended` with no marker), so it lands in the same commit; refuses before changing anything when the plan has no Open questions table. Without a marker (a lost one): the same, from the start SHA of the ticket's last `marker_start` event or `--start`, logging `marker_clear` with `lost: true`. For a dependent with no evidence: writes only the row. Refuses when HEAD moved past the start SHA, and refuses `--start` while another ticket holds the marker |
 | Re-run | `guard rerun` | Runs `verify` commands (else the last GREEN) on HEAD plus the uncommitted work in a temporary worktree. `--spec <name>` runs it for a spec-level recheck with no marker and records under `<name>-recheck` |
@@ -71,13 +73,13 @@ All four hooks ship in the plugin's `hooks/hooks.json` (F11, 2026-11-11). They u
 | Docs check | `guard docs-check` | Exits 1 on a `related:` doc that is missing or doesn't link back, a citation whose file or symbol is gone, and a `verified:` that isn't a commit |
 | Summary | `guard summary [--accept-lost-marker]` | Prints the Completion Status notes line, with the docs updated or checked; exits 1 listing missing evidence, including an affected doc still pending. `--accept-lost-marker` is attended only |
 | Finish | `guard marker clear` | Called by `ticket:complete` after the commit |
-| Owner decisions | `guard decisions export <spec>`, `guard decisions import <spec>` | Not a ticket step: `spec:review` and `spec:complete` call them. `export` overwrites the spec's `review/decisions.jsonl` with every local decision the gate reads for that spec, sorted by time. `import` is attended only and refuses in goal mode: it appends each exported record the local log lacks, tagged `imported_from`, and prints them |
+| Owner decisions | `guard decisions export <spec>`, `guard decisions import <spec>` | Not a ticket step: `spec:review` and `spec:complete` call them. `export` overwrites the spec's `review/decisions.jsonl` with every local decision the gate reads for that spec, sorted by time. `import` is attended only. It refuses in goal mode and in a session that held a goal-mode marker in this clone, as `guard decide` does. Once a clone has run in goal mode, both also refuse a caller whose session id is unknown; outside Claude Code the owner names the session with `guard decide --session`. Each decision records where its session id came from (`session_source`). `import` appends each exported record the local log lacks, tagged `imported_from`, and prints them |
 
 Exit codes: 0 success, 1 refusal, 2 outside a git repo. Hooks always exit 0.
 
 ## Evidence record
 
-`ticket-guard/evidence/<ticket>.jsonl` holds one JSON object per event: `marker_start`, `marker_claim`, `red`, `green`, `amendment_requested`, `amendment_applied`, `green_failure`, `blocked`, `marker_clear`, `docs_checked` and the boundary results. Logs of each run sit in `ticket-guard/logs/` with their sha256 in the record. `ticket:complete` copies the summary line into the plan; the record itself stays local and is never committed.
+`ticket-guard/evidence/<ticket>.jsonl` holds one JSON object per event: `marker_start`, `marker_claim`, `red`, `green`, `amendment_requested`, `amendment_applied`, `green_failure`, `blocked`, `marker_clear`, `docs_checked`, `decision_refused` and the boundary results. A `decision_refused` record is a `guard decide` or `guard decisions import` the guard refused: the command, the row and status asked for, the spec, the reason and the caller's session ids. It goes to the ticket that holds the goal-mode marker, or to the ticket of the clone's latest goal-mode marker when none is active. Logs of each run sit in `ticket-guard/logs/` with their sha256 in the record. `ticket:complete` copies the summary line into the plan; the record itself stays local and is never committed.
 
 ## Troubleshooting
 

@@ -9,6 +9,7 @@ AI Agent skills 集合仓库，只在 Opencode 上测试过，其他 Agent 不�
 | `anthropics-skills` | 来自 [anthropics/skills](https://github.com/anthropics/skills) |
 | `Jeffallan-claude-skills` | 来自 [Jeffallan/claude-skills](https://github.com/Jeffallan/claude-skills) |
 | `zhaoxuya520-reverse-skill` | 来自 [zhaoxuya520/reverse-skill](https://github.com/zhaoxuya520/reverse-skill) |
+| `jailbreaks` | 来自 [togg53192-cmd/jailbreaks](https://github.com/togg53192-cmd/jailbreaks) |
 | `own` | 自用的一些 skills |
 
 ## 使用

@@ -28,7 +28,17 @@ REPOS = [
         "url": "https://github.com/zhaoxuya520/reverse-skill",
         "skills_subdirs": ["skills"],
     },
+    {
+        "name": "jailbreaks",
+        "url": "https://github.com/togg53192-cmd/jailbreaks",
+        # 该仓库没有 skills 子目录，各分类文件夹直接在仓库一级目录下，
+        # 用 "." 表示把仓库根目录整体当作 skills 目录
+        "skills_subdirs": ["."],
+    },
 ]
+
+# candidates 中代表「仓库根目录」的写法
+ROOT_MARKERS = {".", "", "./", ".\\"}
 
 # 自动探测 skills 目录时跳过这些目录
 SKIP_DIR_NAMES = {".git", "node_modules", "dist", "build", "__pycache__", ".venv"}
@@ -140,10 +150,13 @@ def diff_directories(old_root: Path | None, new_root: Path) -> list[str]:
 def find_skills_dir(clone_dir: Path, candidates: list[str]) -> tuple[Path, str | None]:
     """定位仓库中的 skills 目录。
 
-    先按配置的候选路径依次尝试；全部未命中时在仓库内自动探测名为 skills 的目录
-    （取层级最浅的一个）。返回 (目录绝对路径, 命中的候选路径)；自动探测时第二项为 None。
+    先按配置的候选路径依次尝试；候选可写成 "." 表示仓库根目录本身。
+    全部未命中时在仓库内自动探测名为 skills 的目录（取层级最浅的一个）。
+    返回 (目录绝对路径, 命中的候选路径)；自动探测时第二项为 None。
     """
     for cand in candidates:
+        if cand in ROOT_MARKERS:
+            return clone_dir, cand
         path = clone_dir / cand
         if path.is_dir():
             return path, cand
@@ -175,27 +188,40 @@ def find_skills_dir(clone_dir: Path, candidates: list[str]) -> tuple[Path, str |
 def prepare_new_skills(clone_dir: Path, candidates: list[str]) -> tuple[Path, str]:
     """在临时克隆目录中定位 skills 目录，只保留其中的子文件夹（单文件删除）。
 
+    skills 目录允许就是仓库根目录（候选写成 "."），此时跳过 .git 等目录，
+    暂存目录放在 clone_dir 之外，避免把暂存目录自己搬进自己。
+
     返回 (暂存目录, 定位到的 skills 目录描述)。
     """
     skills_dir, matched = find_skills_dir(clone_dir, candidates)
+    is_root = skills_dir == clone_dir
+    staged = clone_dir.parent / "_staged"
+    staged.mkdir()
 
     for entry in list(skills_dir.iterdir()):
+        if is_root and entry.name in SKIP_DIR_NAMES:
+            continue
         if entry.is_file():
             entry.unlink()
         elif entry.is_dir() and not any(entry.iterdir()):
             entry.rmdir()
 
     # 把 skills 目录内容挪到一个干净的暂存根目录，方便整体替换
-    staged = clone_dir / "_staged"
-    staged.mkdir()
-    for entry in skills_dir.iterdir():
+    for entry in sorted(skills_dir.iterdir()):
+        if is_root and entry.name in SKIP_DIR_NAMES:
+            continue
         shutil.move(str(entry), str(staged / entry.name))
 
     if not any(staged.iterdir()):
         raise FileNotFoundError(f"目录 '{skills_dir}' 中没有任何技能内容: {clone_dir}")
 
-    located = matched if matched else "自动探测"
-    return staged, f"{skills_dir.relative_to(clone_dir).as_posix()}（{located}）"
+    if is_root:
+        where = "仓库根目录（无 skills 子目录）"
+    else:
+        where = skills_dir.relative_to(clone_dir).as_posix()
+    located = matched if matched is not None and matched not in ROOT_MARKERS else ""
+    desc = f"{where}（{located}）" if located else where
+    return staged, desc
 
 
 def sync_tree(src: Path, dst: Path) -> tuple[int, int, int]:

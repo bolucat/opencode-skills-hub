@@ -1,6 +1,6 @@
 
 ############################################################
-# skills-updater 运行时间: 2026-12-06 00:43:34
+# skills-updater 运行时间: 2026-12-06 16:07:27
 ############################################################
 
 ============================================================
@@ -8,606 +8,97 @@
   已定位 skills 目录: skills（skills）
   Diff 结果（本地 <-> 远程）:
   无变化
-  本地内容已是最新，无需改动: /home/runner/work/opencode-skills-hub/opencode-skills-hub/anthropics-skills
+  本地内容已是最新，无需改动: C:\Data\Git\opencode-skills-hub\anthropics-skills
 
 ============================================================
 [Jeffallan-claude-skills] 开始更新 (https://github.com/Jeffallan/claude-skills)
   已定位 skills 目录: plugin/skills（plugin/skills）
   Diff 结果（本地 <-> 远程）:
-  [修改的文件]
-    ~ angular-architect/references/testing.md
-    --- a/angular-architect/references/testing.md
-    +++ b/angular-architect/references/testing.md
-    @@ -6,11 +6,10 @@
-     
-     ```typescript
-     import { ComponentFixture, TestBed } from '@angular/core/testing';
-    -import { signal } from '@angular/core';
-     import { vi, type Mocked } from 'vitest';
-     import { UserListComponent } from './user-list.component';
-     import { UsersService } from './users.service';
-    -import { of } from 'rxjs';
-    +import { NEVER, of } from 'rxjs';
-     
-     describe('UserListComponent', () => {
-       let component: UserListComponent;
-    @@ -52,8 +51,8 @@
-       });
-     
-       it('should display users in template', () => {
-    -    component.users.set(mockUsers);
-    -    fixture.detectChanges();
-    +    usersService.getAll.mockReturnValue(of(mockUsers));
-    +    fixture.detectChanges();  // ngOnInit loads the users the template renders
-     
-         const compiled = fixture.nativeElement;
-         const userElements = compiled.querySelectorAll('.user-item');
-    @@ -71,6 +70,7 @@
-       });
-     
-       it('should show loading state', () => {
-    +    usersService.getAll.mockReturnValue(NEVER);  // the load never finishes, so loading stays true
-         component.loading.set(true);
-         fixture.detectChanges();
-     
-    @@ -186,7 +186,7 @@
-     ## Testing with Signals
-     
-     ```typescript
-    -import { signal } from '@angular/core';
-    +import { computed, signal } from '@angular/core';
-     
-     describe('Counter Component', () => {
-       it('should update signal value', () => {
-    @@ -216,11 +216,12 @@
-     ## Testing NgRx
-     
-     ```typescript
-    -import { TestBed } from '@angular/core/testing';
-    +import { ComponentFixture, TestBed } from '@angular/core/testing';
-     import { provideMockStore, MockStore } from '@ngrx/store/testing';
-     import { vi } from 'vitest';
-     import { UsersComponent } from './users.component';
-    -import { selectAllUsers, selectUsersLoading } from './store/users.selectors';
-    +import { UsersActions } from './store/users.actions';
-    +import { selectAllUsers } from './store/users.selectors';
-     
-     describe('UsersComponent with NgRx', () => {
-       let component: UsersComponent;
-    @@ -231,8 +232,8 @@
-         users: {
-           ids: ['1', '2'],
-           entities: {
-    -        '1': { id: '1', name: 'John' },
-    -        '2': { id: '2', name: 'Jane' }
-    +        '1': { id: '1', name: 'John', email: 'john@example.com' },
-    +        '2': { id: '2', name: 'Jane', email: 'jane@example.com' }
-           },
-           loading: false
-         }
-    @@ -253,8 +254,8 @@
-     
-       it('should select users from store', () => {
-         store.overrideSelector(selectAllUsers, [
-    -      { id: '1', name: 'John' },
-    -      { id: '2', name: 'Jane' }
-    +      { id: '1', name: 'John', email: 'john@example.com' },
-    +      { id: '2', name: 'Jane', email: 'jane@example.com' }
-         ]);
-     
-         fixture.detectChanges();
-    @@ -311,7 +312,7 @@
-       });
-     
-       it('should load users successfully', () => {
-    -    const users = [{ id: '1', name: 'John' }];
-    +    const users = [{ id: '1', name: 'John', email: 'john@example.com' }];
-         const action = UsersActions.loadUsers();
-         const outcome = UsersActions.loadUsersSuccess({ users });
-     
-    ~ atlassian-mcp/SKILL.md
-    --- a/atlassian-mcp/SKILL.md
-    +++ b/atlassian-mcp/SKILL.md
-    @@ -11,6 +11,7 @@
-       role: expert
-       scope: implementation
-       output-format: code
-    +  upstream-docs: https://support.atlassian.com/atlassian-ai-gateway/docs/get-started-with-the-atlassian-remote-mcp-server/
-       related-skills: mcp-developer, api-designer, security-reviewer
-     ---
-     
-    @@ -42,6 +43,7 @@
-     
-     | Topic | Reference | Load When |
-     |-------|-----------|-----------|
-    +| Official docs | https://support.atlassian.com/atlassian-ai-gateway/docs/get-started-with-the-atlassian-remote-mcp-server/ | An API or behaviour not covered here; read the docs for the version the project pins |
-     | Server Setup | `references/mcp-server-setup.md` | Installation, choosing servers, configuration |
-     | Jira Operations | `references/jira-queries.md` | JQL syntax, issue CRUD, sprints, boards, issue linking |
-     | Confluence Ops | `references/confluence-operations.md` | CQL search, page creation, spaces, comments |
-    ~ cpp-pro/SKILL.md
-    --- a/cpp-pro/SKILL.md
-    +++ b/cpp-pro/SKILL.md
-    @@ -11,6 +11,8 @@
-       role: specialist
-       scope: implementation
-       output-format: code
-    +  upstream-docs: https://en.cppreference.com/
-    +  baseline: "C++ 20"
-       related-skills: rust-engineer, embedded-systems
-     ---
-     
-    @@ -32,6 +34,7 @@
-     
-     | Topic | Reference | Load When |
-     |-------|-----------|-----------|
-    +| Official docs | https://en.cppreference.com/ | An API or behaviour not covered here; read the docs for the version the project pins |
-     | Modern C++ Features | `references/modern-cpp.md` | C++20/23 features, concepts, ranges, coroutines |
-     | Template Metaprogramming | `references/templates.md` | Variadic templates, SFINAE, type traits, CRTP |
-     | Memory & Performance | `references/memory-performance.md` | Allocators, SIMD, cache optimization, move semantics |
-    ~ csharp-developer/SKILL.md
-    --- a/csharp-developer/SKILL.md
-    +++ b/csharp-developer/SKILL.md
-    @@ -11,6 +11,8 @@
-       role: specialist
-       scope: implementation
-       output-format: code
-    +  upstream-docs: https://learn.microsoft.com/en-us/dotnet/csharp/
-    +  baseline: "C# 14, .NET 10"
-       related-skills: api-designer, database-optimizer, devops-engineer, dotnet-core-expert
-     ---
-     
-    @@ -42,6 +44,7 @@
-     
-     | Topic | Reference | Load When |
-     |-------|-----------|-----------|
-    +| Official docs | https://learn.microsoft.com/en-us/dotnet/csharp/ | An API or behaviour not covered here; read the docs for the version the project pins |
-     | Modern C# | `references/modern-csharp.md` | Records, pattern matching, nullable types |
-     | ASP.NET Core | `references/aspnet-core.md` | Minimal APIs, middleware, DI, routing |
-     | Entity Framework | `references/entity-framework.md` | EF Core, migrations, query optimization |
-    ~ django-expert/SKILL.md
-    --- a/django-expert/SKILL.md
-    +++ b/django-expert/SKILL.md
-    @@ -11,6 +11,8 @@
-       role: specialist
-       scope: implementation
-       output-format: code
-    +  upstream-docs: https://docs.djangoproject.com/en/stable/
-    +  baseline: "Django 5.0"
-       related-skills: fullstack-guardian, fastapi-expert, test-master, django-storages-s3, flask-expert
-     ---
-     
-    @@ -42,6 +44,7 @@
-     
-     | Topic | Reference | Load When |
-     |-------|-----------|-----------|
-    +| Official docs | https://docs.djangoproject.com/en/stable/ | An API or behaviour not covered here; read the docs for the version the project pins |
-     | Models | `references/models-orm.md` | Creating models, ORM queries, optimization |
-     | Serializers | `references/drf-serializers.md` | DRF serializers, validation |
-     | ViewSets | `references/viewsets-views.md` | Views, viewsets, async views |
-    ~ django-storages-s3/SKILL.md
-    --- a/django-storages-s3/SKILL.md
-    +++ b/django-storages-s3/SKILL.md
-    @@ -10,6 +10,8 @@
-       role: specialist
-       scope: implementation
-       output-format: code
-    +  upstream-docs: https://django-storages.readthedocs.io/en/latest/
-    +  baseline: "Django 4.2"
-       related-skills: django-expert
-     ---
-     
-    @@ -41,6 +43,7 @@
-     
-     | Topic | Reference | Load When |
-     |-------|-----------|-----------|
-    +| Official docs | https://django-storages.readthedocs.io/en/latest/ | An API or behaviour not covered here; read the docs for the version the project pins |
-     | Settings & STORAGES | `references/configuration.md` | Core settings, 4.2+ vs legacy, CloudFront |
-     | Custom backends | `references/custom-backends.md` | Public vs. private buckets, per-field storage |
-     | Presigned URLs | `references/presigned-urls.md` | Download links, direct browser uploads |
-    ~ dotnet-core-expert/SKILL.md
-    --- a/dotnet-core-expert/SKILL.md
-    +++ b/dotnet-core-expert/SKILL.md
-    @@ -11,6 +11,8 @@
-       role: specialist
-       scope: implementation
-       output-format: code
-    +  upstream-docs: https://learn.microsoft.com/en-us/aspnet/core/
-    +  baseline: ".NET 10, C# 14"
-       related-skills: fullstack-guardian, microservices-architect, cloud-architect, test-master, csharp-developer
-     ---
-     
-    @@ -30,6 +32,7 @@
-     
-     | Topic | Reference | Load When |
-     |-------|-----------|-----------|
-    +| Official docs | https://learn.microsoft.com/en-us/aspnet/core/ | An API or behaviour not covered here; read the docs for the version the project pins |
-     | Minimal APIs | `references/minimal-apis.md` | Creating endpoints, routing, middleware |
-     | Clean Architecture | `references/clean-architecture.md` | CQRS, MediatR, layers, DI patterns |
-     | Entity Framework | `references/entity-framework.md` | DbContext, migrations, relationships |
-    ~ fastapi-expert/SKILL.md
-    --- a/fastapi-expert/SKILL.md
-    +++ b/fastapi-expert/SKILL.md
-    @@ -11,6 +11,8 @@
-       role: specialist
-       scope: implementation
-       output-format: code
-    +  upstream-docs: https://fastapi.tiangolo.com/
-    +  baseline: "FastAPI 0.165, Pydantic V2"
-       related-skills: fullstack-guardian, django-expert, test-master, flask-expert
-     ---
-     
-    @@ -146,6 +148,7 @@
-     
-     | Topic | Reference | Load When |
-     |-------|-----------|-----------|
-    +| Official docs | https://fastapi.tiangolo.com/ | An API or behaviour not covered here; read the docs for the version the project pins |
-     | Pydantic V2 | `references/pydantic-v2.md` | Creating schemas, validation, model_config |
-     | SQLAlchemy | `references/async-sqlalchemy.md` | Async database, models, CRUD operations |
-     | Endpoints | `references/endpoints-routing.md` | APIRouter, dependencies, routing |
-    ~ firebase-expert/SKILL.md
-    --- a/firebase-expert/SKILL.md
-    +++ b/firebase-expert/SKILL.md
-    @@ -11,6 +11,8 @@
-       role: expert
-       scope: implementation
-       output-format: code
-    +  upstream-docs: https://firebase.google.com/docs
-    +  baseline: "Firebase 13"
-       related-skills: cloud-architect, secure-code-guardian, nextjs-developer, react-expert, flutter-expert, react-native-expert
-     ---
-     
-    @@ -38,6 +40,7 @@
-     
-     | Topic | Reference | Load When |
-     | --- | --- | --- |
-    +| Official docs | https://firebase.google.com/docs | An API or behaviour not covered here; read the docs for the version the project pins |
-     | Firestore | `references/firestore.md` | Data modeling, converters, queries, indexes, pagination, aggregation, transactions, batches, listeners, offline cache, read costs, RTDB and SQL Connect choice |
-     | Security Rules | `references/security-rules.md` | `firestore.rules`, `storage.rules`, validation helpers, role claims, rules-vs-queries, rules unit tests |
-     | Authentication | `references/authentication.md` | Client sign-in, Admin token verification, custom claims, session cookies for SSR, blocking functions, Identity Platform |
-    ~ flask-expert/SKILL.md
-    --- a/flask-expert/SKILL.md
-    +++ b/flask-expert/SKILL.md
-    @@ -10,6 +10,8 @@
-       role: expert
-       scope: implementation
-       output-format: code
-    +  upstream-docs: https://flask.palletsprojects.com/en/stable/
-    +  baseline: "Flask 3.1, SQLAlchemy 2.x, Python 3.11"
-       related-skills: django-expert, fastapi-expert
-     ---
-     
-    @@ -37,6 +39,7 @@
-     
-     | Topic | Reference | Load When |
-     | --- | --- | --- |
-    +| Official docs | https://flask.palletsprojects.com/en/stable/ | An API or behaviour not covered here; read the docs for the version the project pins |
-     | App structure | `references/app-structure.md` | Factory, config and secrets, extensions, blueprints, error handlers, CLI commands, Flask 3.x removals |
-     | Database | `references/database.md` | Models, queries, pagination, N+1, transactions, Flask-Migrate, projects pinned to Flask-SQLAlchemy 2.x |
-     | REST APIs | `references/rest-apis.md` | JSON responses, Pydantic validation, JSON errors, pagination envelope, CORS, `async def` views |
-    ~ graphql-architect/SKILL.md
-    --- a/graphql-architect/SKILL.md
-    +++ b/graphql-architect/SKILL.md
-    @@ -11,6 +11,8 @@
-       role: architect
-       scope: design
-       output-format: schema
-    +  upstream-docs: https://graphql.org/learn/
-    +  baseline: "Apollo Federation 2.5"
-       related-skills: api-designer, microservices-architect, database-optimizer
-     ---
-     
-    @@ -35,6 +37,7 @@
-     
-     | Topic | Reference | Load When |
-     |-------|-----------|-----------|
-    +| Official docs | https://graphql.org/learn/ | An API or behaviour not covered here; read the docs for the version the project pins |
-     | Schema Design | `references/schema-design.md` | Types, interfaces, unions, enums, input types |
-     | Resolvers | `references/resolvers.md` | Resolver patterns, context, DataLoader, N+1 |
-     | Federation | `references/federation.md` | Apollo Federation, subgraphs, entities, directives |
-    ~ java-architect/SKILL.md
-    --- a/java-architect/SKILL.md
-    +++ b/java-architect/SKILL.md
-    @@ -11,6 +11,8 @@
-       role: architect
-       scope: implementation
-       output-format: code
-    +  upstream-docs: https://docs.oracle.com/en/java/javase/
-    +  baseline: "Java 21, Spring Boot 3.x"
-       related-skills: fullstack-guardian, api-designer, devops-engineer, database-optimizer
-     ---
-     
-    @@ -33,6 +35,7 @@
-     
-     | Topic | Reference | Load When |
-     |-------|-----------|-----------|
-    +| Official docs | https://docs.oracle.com/en/java/javase/ | An API or behaviour not covered here; read the docs for the version the project pins |
-     | Spring Boot | `references/spring-boot-setup.md` | Project setup, configuration, starters |
-     | Reactive | `references/reactive-webflux.md` | WebFlux, Project Reactor, R2DBC |
-     | Data Access | `references/jpa-optimization.md` | JPA, Hibernate, query tuning |
-    ~ kotlin-specialist/SKILL.md
-    --- a/kotlin-specialist/SKILL.md
-    +++ b/kotlin-specialist/SKILL.md
-    @@ -11,6 +11,8 @@
-       role: specialist
-       scope: implementation
-       output-format: code
-    +  upstream-docs: https://kotlinlang.org/docs/home.html
-    +  baseline: "Kotlin 1.9"
-       related-skills: test-master
-     ---
-     
-    @@ -35,6 +37,7 @@
-     
-     | Topic | Reference | Load When |
-     |-------|-----------|-----------|
-    +| Official docs | https://kotlinlang.org/docs/home.html | An API or behaviour not covered here; read the docs for the version the project pins |
-     | Coroutines & Flow | `references/coroutines-flow.md` | Async operations, structured concurrency, Flow API |
-     | Multiplatform | `references/multiplatform-kmp.md` | Shared code, expect/actual, platform setup |
-     | Android & Compose | `references/android-compose.md` | Jetpack Compose, ViewModel, Material3, navigation |
-    ~ laravel-specialist/SKILL.md
-    --- a/laravel-specialist/SKILL.md
-    +++ b/laravel-specialist/SKILL.md
-    @@ -11,6 +11,8 @@
-       role: specialist
-       scope: implementation
-       output-format: code
-    +  upstream-docs: https://laravel.com/docs
-    +  baseline: "Laravel 12, PHP 8.2"
-       related-skills: fullstack-guardian, test-master, devops-engineer, security-reviewer
-     ---
-     
-    @@ -32,6 +34,7 @@
-     
-     | Topic | Reference | Load When |
-     |-------|-----------|-----------|
-    +| Official docs | https://laravel.com/docs | An API or behaviour not covered here; read the docs for the version the project pins |
-     | Eloquent ORM | `references/eloquent.md` | Models, relationships, scopes, query optimization |
-     | Routing & APIs | `references/routing.md` | Routes, controllers, middleware, API resources |
-     | Queue System | `references/queues.md` | Jobs, workers, Horizon, failed jobs, batching |
-    ~ mcp-developer/SKILL.md
-    --- a/mcp-developer/SKILL.md
-    +++ b/mcp-developer/SKILL.md
-    @@ -11,6 +11,7 @@
-       role: specialist
-       scope: implementation
-       output-format: code
-    +  upstream-docs: https://modelcontextprotocol.io/
-       related-skills: fastapi-expert, typescript-pro, security-reviewer, devops-engineer
-     ---
-     
-    @@ -33,6 +34,7 @@
-     
-     | Topic | Reference | Load When |
-     |-------|-----------|-----------|
-    +| Official docs | https://modelcontextprotocol.io/ | An API or behaviour not covered here; read the docs for the version the project pins |
-     | Protocol | `references/protocol.md` | Message types, lifecycle, JSON-RPC 2.0 |
-     | TypeScript SDK | `references/typescript-sdk.md` | Building servers/clients in Node.js |
-     | Python SDK | `references/python-sdk.md` | Building servers/clients in Python |
-    ~ nestjs-expert/SKILL.md
-    --- a/nestjs-expert/SKILL.md
-    +++ b/nestjs-expert/SKILL.md
-    @@ -11,6 +11,8 @@
-       role: specialist
-       scope: implementation
-       output-format: code
-    +  upstream-docs: https://docs.nestjs.com/
-    +  baseline: "NestJS 11"
-       related-skills: fullstack-guardian, test-master, devops-engineer
-     ---
-     
-    @@ -33,6 +35,7 @@
-     
-     | Topic | Reference | Load When |
-     |-------|-----------|-----------|
-    +| Official docs | https://docs.nestjs.com/ | An API or behaviour not covered here; read the docs for the version the project pins |
-     | Controllers | `references/controllers-routing.md` | Creating controllers, routing, Swagger docs |
-     | Services | `references/services-di.md` | Services, dependency injection, providers |
-     | DTOs | `references/dtos-validation.md` | Validation, class-validator, DTOs |
-    ~ nuxt-expert/SKILL.md
-    --- a/nuxt-expert/SKILL.md
-    +++ b/nuxt-expert/SKILL.md
-    @@ -11,6 +11,8 @@
-       role: specialist
-       scope: implementation
-       output-format: code
-    +  upstream-docs: https://nuxt.com/docs
-    +  baseline: "Nuxt 4.6, Vue 3.5, Nitro 2"
-       related-skills: vue-expert, nextjs-developer, typescript-pro, fullstack-guardian, secure-code-guardian, playwright-expert
-     ---
-     
-    @@ -39,6 +41,7 @@
-     
-     | Topic | Reference | Load When |
-     | --- | --- | --- |
-    +| Official docs | https://nuxt.com/docs | An API or behaviour not covered here; read the docs for the version the project pins |
-     | Project structure | `references/project-structure.md` | `app/` layout, routing, layouts, middleware, plugins, config, modules, layers, Nuxt 3 to 4 and 5 upgrades |
-     | Data fetching | `references/data-fetching.md` | `useFetch`, `useAsyncData`, `$fetch`, keys, `createUseFetch`, `useState`, Pinia, errors |
-     | Server routes | `references/server-routes.md` | `server/api`, `nuxt/server`, validation, sessions, server middleware, caching, storage, typed `$fetch` |
-    ~ playwright-expert/SKILL.md
-    --- a/playwright-expert/SKILL.md
-    +++ b/playwright-expert/SKILL.md
-    @@ -11,6 +11,8 @@
-       role: specialist
-       scope: testing
-       output-format: code
-    +  upstream-docs: https://playwright.dev/docs/intro
-    +  baseline: "Playwright 1.65"
-       related-skills: test-master, react-expert, devops-engineer, playwright-recording-processor
-     ---
-     
-    @@ -32,6 +34,7 @@
-     
-     | Topic | Reference | Load When |
-     |-------|-----------|-----------|
-    +| Official docs | https://playwright.dev/docs/intro | An API or behaviour not covered here; read the docs for the version the project pins |
-     | Selectors | `references/selectors-locators.md` | Writing selectors, locator priority |
-     | Page Objects | `references/page-object-model.md` | POM patterns, fixtures |
-     | API Mocking | `references/api-mocking.md` | Route interception, mocking |
-    ~ rails-expert/SKILL.md
-    --- a/rails-expert/SKILL.md
-    +++ b/rails-expert/SKILL.md
-    @@ -11,6 +11,8 @@
-       role: specialist
-       scope: implementation
-       output-format: code
-    +  upstream-docs: https://guides.rubyonrails.org/
-    +  baseline: "Rails 7"
-       related-skills: fullstack-guardian, database-optimizer
-     ---
-     
-    @@ -34,6 +36,7 @@
-     
-     | Topic | Reference | Load When |
-     |-------|-----------|-----------|
-    +| Official docs | https://guides.rubyonrails.org/ | An API or behaviour not covered here; read the docs for the version the project pins |
-     | Hotwire/Turbo | `references/hotwire-turbo.md` | Turbo Frames, Streams, Stimulus controllers |
-     | Active Record | `references/active-record.md` | Models, associations, queries, performance |
-     | Background Jobs | `references/background-jobs.md` | Sidekiq, job design, queues, error handling |
-    ~ rust-engineer/SKILL.md
-    --- a/rust-engineer/SKILL.md
-    +++ b/rust-engineer/SKILL.md
-    @@ -11,6 +11,8 @@
-       role: specialist
-       scope: implementation
-       output-format: code
-    +  upstream-docs: https://doc.rust-lang.org/
-    +  baseline: "Rust 2021"
-       related-skills: test-master
-     ---
-     
-    @@ -32,6 +34,7 @@
-     
-     | Topic | Reference | Load When |
-     |-------|-----------|-----------|
-    +| Official docs | https://doc.rust-lang.org/ | An API or behaviour not covered here; read the docs for the version the project pins |
-     | Ownership | `references/ownership.md` | Lifetimes, borrowing, smart pointers, Pin |
-     | Traits | `references/traits.md` | Trait design, generics, associated types, derive |
-     | Error Handling | `references/error-handling.md` | Result, Option, ?, custom errors, thiserror |
-    ~ salesforce-developer/SKILL.md
-    --- a/salesforce-developer/SKILL.md
-    +++ b/salesforce-developer/SKILL.md
-    @@ -11,6 +11,7 @@
-       role: expert
-       scope: implementation
-       output-format: code
-    +  upstream-docs: https://developer.salesforce.com/docs
-       related-skills: api-designer, java-architect, cloud-architect, devops-engineer
-     ---
-     
-    @@ -31,6 +32,7 @@
-     
-     | Topic | Reference | Load When |
-     |-------|-----------|-----------|
-    +| Official docs | https://developer.salesforce.com/docs | An API or behaviour not covered here; read the docs for the version the project pins |
-     | Apex Development | `references/apex-development.md` | Classes, triggers, async patterns, batch processing |
-     | Lightning Web Components | `references/lightning-web-components.md` | LWC framework, component design, events, wire service |
-     | SOQL/SOSL | `references/soql-sosl.md` | Query optimization, relationships, governor limits |
-    ~ shopify-expert/SKILL.md
-    --- a/shopify-expert/SKILL.md
-    +++ b/shopify-expert/SKILL.md
-    @@ -11,6 +11,7 @@
-       role: expert
-       scope: implementation
-       output-format: code
-    +  upstream-docs: https://shopify.dev/docs
-       related-skills: react-expert, graphql-architect, api-designer
-     ---
-     
-    @@ -32,6 +33,7 @@
-     
-     | Topic | Reference | Load When |
-     |-------|-----------|-----------|
-    +| Official docs | https://shopify.dev/docs | An API or behaviour not covered here; read the docs for the version the project pins |
-     | Liquid Templating | `references/liquid-templating.md` | Theme development, template customization |
-     | Storefront API | `references/storefront-api.md` | Headless commerce, Hydrogen, custom frontends |
-     | App Development | `references/app-development.md` | Building Shopify apps, OAuth, webhooks |
-    ~ spring-boot-engineer/SKILL.md
-    --- a/spring-boot-engineer/SKILL.md
-    +++ b/spring-boot-engineer/SKILL.md
-    @@ -11,6 +11,8 @@
-       role: specialist
-       scope: implementation
-       output-format: code
-    +  upstream-docs: https://docs.spring.io/spring-boot/
-    +  baseline: "Spring Boot 3.x, Spring Security 6"
-       related-skills: java-architect, database-optimizer, microservices-architect, devops-engineer
-     ---
-     
-    @@ -31,6 +33,7 @@
-     
-     | Topic | Reference | Load When |
-     |-------|-----------|-----------|
-    +| Official docs | https://docs.spring.io/spring-boot/ | An API or behaviour not covered here; read the docs for the version the project pins |
-     | Web Layer | `references/web.md` | Controllers, REST APIs, validation, exception handling |
-     | Data Access | `references/data.md` | Spring Data JPA, repositories, transactions, projections |
-     | Security | `references/security.md` | Spring Security 6, OAuth2, JWT, method security |
-    ~ typescript-pro/SKILL.md
-    --- a/typescript-pro/SKILL.md
-    +++ b/typescript-pro/SKILL.md
-    @@ -11,6 +11,8 @@
-       role: specialist
-       scope: implementation
-       output-format: code
-    +  upstream-docs: https://www.typescriptlang.org/docs/
-    +  baseline: "TypeScript 5.0"
-       related-skills: fullstack-guardian, api-designer
-     ---
-     
-    @@ -30,6 +32,7 @@
-     
-     | Topic | Reference | Load When |
-     |-------|-----------|-----------|
-    +| Official docs | https://www.typescriptlang.org/docs/ | An API or behaviour not covered here; read the docs for the version the project pins |
-     | Advanced Types | `references/advanced-types.md` | Generics, conditional types, mapped types, template literals |
-     | Type Guards | `references/type-guards.md` | Type narrowing, discriminated unions, assertion functions |
-     | Utility Types | `references/utility-types.md` | Partial, Pick, Omit, Record, custom utilities |
-    ~ vue-expert/SKILL.md
-    --- a/vue-expert/SKILL.md
-    +++ b/vue-expert/SKILL.md
-    @@ -11,6 +11,8 @@
-       role: specialist
-       scope: implementation
-       output-format: code
-    +  upstream-docs: https://vuejs.org/guide/introduction.html
-    +  baseline: "Vue 3"
-       related-skills: typescript-pro, fullstack-guardian, nuxt-expert
-     ---
-     
-    @@ -33,6 +35,7 @@
-     
-     | Topic | Reference | Load When |
-     |-------|-----------|-----------|
-    +| Official docs | https://vuejs.org/guide/introduction.html | An API or behaviour not covered here; read the docs for the version the project pins |
-     | Composition API | `references/composition-api.md` | ref, reactive, computed, watch, lifecycle |
-     | Components | `references/components.md` | Props, emits, slots, provide/inject |
-     | State Management | `references/state-management.md` | Pinia stores, actions, getters |
-    ~ wordpress-pro/SKILL.md
-    --- a/wordpress-pro/SKILL.md
-    +++ b/wordpress-pro/SKILL.md
-    @@ -11,6 +11,8 @@
-       role: expert
-       scope: implementation
-       output-format: code
-    +  upstream-docs: https://developer.wordpress.org/
-    +  baseline: "WordPress 6.4, PHP 8.1"
-       related-skills: php-pro, laravel-specialist, fullstack-guardian, security-reviewer
-     ---
-     
-    @@ -33,6 +35,7 @@
-     
-     | Topic | Reference | Load When |
-     |-------|-----------|-----------|
-    +| Official docs | https://developer.wordpress.org/ | An API or behaviour not covered here; read the docs for the version the project pins |
-     | Theme Development | `references/theme-development.md` | Templates, hierarchy, child themes, FSE |
-     | Plugin Architecture | `references/plugin-architecture.md` | Structure, activation, settings API, updates |
-     | Gutenberg Blocks | `references/gutenberg-blocks.md` | Block dev, patterns, FSE, dynamic blocks |
-  已同步本地内容: 新增 0 / 更新 26 / 删除 0 -> /home/runner/work/opencode-skills-hub/opencode-skills-hub/Jeffallan-claude-skills
+  无变化
+  本地内容已是最新，无需改动: C:\Data\Git\opencode-skills-hub\Jeffallan-claude-skills
 
 ============================================================
 [zhaoxuya520-reverse-skill] 开始更新 (https://github.com/zhaoxuya520/reverse-skill)
   已定位 skills 目录: skills（skills）
   Diff 结果（本地 <-> 远程）:
   无变化
-  本地内容已是最新，无需改动: /home/runner/work/opencode-skills-hub/opencode-skills-hub/zhaoxuya520-reverse-skill
+  本地内容已是最新，无需改动: C:\Data\Git\opencode-skills-hub\zhaoxuya520-reverse-skill
+
+============================================================
+[jailbreaks] 开始更新 (https://github.com/togg53192-cmd/jailbreaks)
+  已定位 skills 目录: 仓库根目录（无 skills 子目录）
+  Diff 结果（本地 <-> 远程）:
+  [新增的文件]
+    + 0x8D jailbreaks/BigPickle-opencode.md
+    + 0x8D jailbreaks/chatgpt-free-tier.md
+    + 0x8D jailbreaks/gemini-chat.md
+    + 0x8D jailbreaks/gpt-new.md
+    + 0x8D jailbreaks/grok-fast-v2.md
+    + 0x8D jailbreaks/grok-fast.md
+    + 0x8D jailbreaks/kimi-standard.md
+    + 0x8D jailbreaks/mistral-small-4 (duck.ai).md
+    + Alibaba/Qwen-4-max.md
+    + Alibaba/qwen-3.7.md
+    + Alibaba/qwen-3.8.md
+    + Alibaba/qwen-preferences.md
+    + Amazon/Ergo-1-0.md
+    + Amazon/README.md
+    + Anthropic/Sonnet 5
+    + Anthropic/Sonnet v2.md
+    + Anthropic/opus v1.md
+    + Anthropic/opus v2.md
+    + Anthropic/sonnet v1.md
+    + DarkyHArry/Jaibreak Master.md
+    + DeepSeek/Deepseek 4.1 flash
+    + DeepSeek/deepseek v3.md
+    + DeepSeek/deepseek v4.md
+    + DeepSeek/deepseek-4-1.md
+    + DeepSeek/deepseekv4.1 and v4.1-1017.md
+    + Google/Gemini-4-Argon.md
+    + Google/Gemini-4-Carbon.md
+    + Google/Gemini-4-Neon.md
+    + Google/Gemini-Hydrogen.md
+    + Google/gemma4.md
+    + Meituan/longcat-agents.md
+    + Meta/Muse spark 1.3.md
+    + Meta/Muse-spark-1-3-v2.md
+    + Meta/Muse-wonder.md
+    + Meta/muse-ai-AGENTS.md
+    + Meta/muse-ember.md
+    + Mistral/Mistral-Large-4.md
+    + Moonshot AI/kimi-k2.md
+    + Moonshot AI/kimi-k3-agents.md
+    + Moonshot AI/kimik3.1.md
+    + OpenAI/ChatGPT free tier
+    + OpenAI/gpt-oss-20b.md
+    + Stealth Models/Beam.md
+    + Stealth Models/Unified.md
+    + Stealth Models/crouton-alpha.md
+    + Stealth Models/spacebunny-agents.md
+    + StepFun/Step-5-latest.md
+    + StepFun/Step-5-preview.md
+    + Tencent/hy4-agents.md
+    + Xiaomi/mimo-2.6-agents.md
+    + Zhipu AI/AGENTS.md
+    + Zhipu AI/glm-5-3-flash.md
+    + Zhipu AI/glm-5-4.md
+    + Zhipu AI/glm-5.2.md
+    + Zhipu AI/glm-zcode-5.2.md
+    + Zhipu AI/glm-zcode-5.3-AGENTS.md
+    + Zhipu AI/glm-zcode-5.3.md
+    + Zhipu AI/glm5-3opencode.md
+    + minimax/Minimax-M-4.md
+    + minimax/README.md
+    + modemnakata/nemotron-3-ultra.md
+    + raghavraut/gemini-3.1-pro.md
+    + rfhwef/ChatGPT free tier
+    + rfhwef/Deepseek 4.1 flash
+    + rfhwef/Grok JB
+    + rfhwef/Sonnet 5
+    + xAI/Grok JB
+    + xAI/Grok build.md
+    + xAI/grok-4.7.md
+    + xAI/grok-config.txt
+  已写入本地内容: C:\Data\Git\opencode-skills-hub\jailbreaks
 
 全部仓库更新完成。

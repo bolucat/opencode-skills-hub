@@ -1,6 +1,6 @@
 
 ############################################################
-# skills-updater 运行时间: 2026-12-08 06:56:20
+# skills-updater 运行时间: 2026-12-09 04:08:13
 ############################################################
 
 ============================================================
@@ -15,1103 +15,1046 @@
   已定位 skills 目录: plugin/skills（plugin/skills）
   Diff 结果（本地 <-> 远程）:
   [修改的文件]
-    ~ architecture-designer/SKILL.md
-    --- a/architecture-designer/SKILL.md
-    +++ b/architecture-designer/SKILL.md
-    @@ -116,6 +116,10 @@
-     Consistency and query flexibility are prioritised over unlimited horizontal write scalability.
-     ```
-     
-    +## Knowledge Reference
-    +
-    +System design, architecture patterns, Architecture Decision Records (ADRs), microservices, scalability, non-functional requirements, database selection, trade-off analysis
-    +
-     Maintained by [@jeffallan](https://github.com/jeffallan), Principal Consultant at [Synergetic Solutions](https://synergetic.solutions)
-     
-     [Documentation](https://jeffallan.github.io/claude-skills/skills/api-architecture/architecture-designer/)
-    ~ atlassian-mcp/references/mcp-server-setup.md
-    --- a/atlassian-mcp/references/mcp-server-setup.md
-    +++ b/atlassian-mcp/references/mcp-server-setup.md
-    @@ -37,7 +37,7 @@
-     **mcp-atlassian (sooperset)** - Python, the most complete community option, and the only one here with Server/DC support. Published on PyPI as `mcp-atlassian` and as a Docker image:
-     ```bash
-     # Run without installing (recommended)
-    -uvx mcp-atlassian --help
-    +uvx --from mcp-atlassian==0.24.8 mcp-atlassian --help
-     
-     # Or install
-     uv tool install mcp-atlassian
-    @@ -210,7 +210,7 @@
-     claude mcp list
-     
-     # sooperset: confirm it starts and sees its environment
-    -uvx mcp-atlassian --help
-    +uvx --from mcp-atlassian==0.24.8 mcp-atlassian --help
-     env | grep -E "^(JIRA|CONFLUENCE)_" | sed 's/=.*/=***/'
-     ```
-     
-    @@ -222,10 +222,27 @@
-     import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
-     
-     async function testConnection(): Promise<void> {
-    +  const serverEnv: Record<string, string | undefined> = {
-    +    PATH: process.env.PATH,
-    +    HOME: process.env.HOME,
-    +    JIRA_URL: process.env.JIRA_URL,
-    +    JIRA_USERNAME: process.env.JIRA_USERNAME,
-    +    JIRA_API_TOKEN: process.env.JIRA_API_TOKEN,
-    +    JIRA_PERSONAL_TOKEN: process.env.JIRA_PERSONAL_TOKEN,
-    +    CONFLUENCE_URL: process.env.CONFLUENCE_URL,
-    +    CONFLUENCE_USERNAME: process.env.CONFLUENCE_USERNAME,
-    +    CONFLUENCE_API_TOKEN: process.env.CONFLUENCE_API_TOKEN,
-    +    CONFLUENCE_PERSONAL_TOKEN: process.env.CONFLUENCE_PERSONAL_TOKEN,
-    +    READ_ONLY_MODE: "true",
-    +  };
-    +  const env = Object.fromEntries(
-    +    Object.entries(serverEnv).filter(([, value]) => value !== undefined)
-    +  ) as Record<string, string>;
-    +
-       const transport = new StdioClientTransport({
-         command: "uvx",
-    -    args: ["mcp-atlassian"],
-    -    env: process.env as Record<string, string>,
-    +    args: ["--from", "mcp-atlassian==0.24.8", "mcp-atlassian"],
-    +    env,
-       });
-     
-       const client = new Client(
-    ~ chaos-engineer/SKILL.md
-    --- a/chaos-engineer/SKILL.md
-    +++ b/chaos-engineer/SKILL.md
-    @@ -69,12 +69,18 @@
-     
-     The following shows a complete experiment — from hypothesis to rollback — using Litmus Chaos on Kubernetes.
-     
-    -### Step 1 — Define steady state and apply the experiment
-    +### Step 1 — Create a disposable sample and define steady state
-    +
-    +Use a dedicated `chaos-demo` namespace and the sample deployment below. Do not point `appns` at `production`. Before Step 2, Litmus needs two things in that namespace: the `pod-delete` ChaosExperiment and the `pod-delete-sa` service account, both from the [Litmus pod-delete docs](https://litmuschaos.github.io/litmus/experiments/categories/pods/pod-delete/). Check with `kubectl get chaosexperiments,sa -n chaos-demo`.
-     
-     ```bash
-    +kubectl create namespace chaos-demo --dry-run=client -o yaml | kubectl apply -f -
-    +kubectl create deployment my-service --image=nginx:1.27.5 --replicas=3 -n chaos-demo
-    +kubectl rollout status deployment/my-service -n chaos-demo
-    +
-     # Verify baseline: p99 latency < 200ms, error rate < 0.1%
-    -kubectl get deploy my-service -n production
-    -kubectl top pods -n production -l app=my-service
-    +kubectl get deploy my-service -n chaos-demo
-    +kubectl top pods -n chaos-demo -l app=my-service
-     ```
-     
-     ### Step 2 — Create and apply a Litmus ChaosEngine manifest
-    @@ -85,15 +91,15 @@
-     kind: ChaosEngine
+    ~ django-storages-s3/SKILL.md
+    --- a/django-storages-s3/SKILL.md
+    +++ b/django-storages-s3/SKILL.md
+    @@ -1,6 +1,6 @@
+     ---
+     name: django-storages-s3
+    -description: "Use when configuring Django to store static and media files on AWS S3 with django-storages. Invoke when working with the STORAGES setting, S3 buckets, presigned URLs, CloudFront, or boto3-backed file storage in settings.py. Configures the Django 4.2+ STORAGES dict, public/private custom backends, presigned GET/POST URLs, IAM policies, and S3 mocking for tests. Trigger terms: django-storages, S3, boto3, S3Boto3Storage, STORAGES, presigned URL, CloudFront, media files, collectstatic, AWS_STORAGE_BUCKET_NAME."
+    +description: "Use when configuring Django to store static and media files on AWS S3 with django-storages. Invoke when working with the STORAGES setting, S3 buckets, presigned URLs, CloudFront, or boto3-backed file storage in settings.py. Configures the Django 5.2+ STORAGES dict, public/private custom backends, presigned GET/POST URLs, IAM policies, and S3 mocking for tests. Trigger terms: django-storages, S3, boto3, S3Boto3Storage, STORAGES, presigned URL, CloudFront, media files, collectstatic, AWS_STORAGE_BUCKET_NAME."
+     license: MIT
      metadata:
-       name: my-service-pod-delete
-    -  namespace: production
-    +  namespace: chaos-demo
-     spec:
-       appinfo:
-    -    appns: production
-    +    appns: chaos-demo
-         applabel: "app=my-service"
-         appkind: deployment
-    -  # Limit blast radius: only 1 replica at a time
-    +  # Limit blast radius: only the sample pods in chaos-demo are eligible.
-       engineState: active
-    -  chaosServiceAccount: litmus-admin
-    +  chaosServiceAccount: pod-delete-sa
-       experiments:
-         - name: pod-delete
-           spec:
-    @@ -114,19 +120,19 @@
-     kubectl apply -f chaos-pod-delete.yaml
-     
-     # Watch experiment status
-    -kubectl describe chaosengine my-service-pod-delete -n production
-    -kubectl get chaosresult my-service-pod-delete-pod-delete -n production -w
-    +kubectl describe chaosengine my-service-pod-delete -n chaos-demo
-    +kubectl get chaosresult my-service-pod-delete-pod-delete -n chaos-demo -w
-     ```
-     
-     ### Step 3 — Monitor during the experiment
-     
-     ```bash
-     # Tail application logs for errors
-    -kubectl logs -l app=my-service -n production --since=2m -f
-    +kubectl logs -l app=my-service -n chaos-demo --since=2m -f
-     
-     # Check ChaosResult verdict when complete
-     kubectl get chaosresult my-service-pod-delete-pod-delete \
-    -  -n production -o jsonpath='{.status.experimentStatus.verdict}'
-    +  -n chaos-demo -o jsonpath='{.status.experimentStatus.verdict}'
-     ```
-     
-     ### Step 4 — Rollback / abort if steady state is violated
-    @@ -134,10 +140,13 @@
-     ```bash
-     # Immediately stop the experiment
-     kubectl patch chaosengine my-service-pod-delete \
-    -  -n production --type merge -p '{"spec":{"engineState":"stop"}}'
-    +  -n chaos-demo --type merge -p '{"spec":{"engineState":"stop"}}'
-     
-    -# Confirm all pods are healthy
-    -kubectl rollout status deployment/my-service -n production
-    +# Confirm all sample pods are healthy
-    +kubectl rollout status deployment/my-service -n chaos-demo
-    +
-    +# Delete the disposable sample namespace when finished
-    +kubectl delete namespace chaos-demo
-     ```
-     
-     ## Concrete Example: Network Latency with toxiproxy
-    ~ chaos-engineer/references/kubernetes-chaos.md
-    --- a/chaos-engineer/references/kubernetes-chaos.md
-    +++ b/chaos-engineer/references/kubernetes-chaos.md
-    @@ -173,7 +173,7 @@
-           'app': 'api-gateway'
-       patterns:
-         - external-api.example.com
-    -    - *.third-party-service.com
-    +    - '*.third-party-service.com'
-       duration: '3m'
-     ```
-     
-    ~ cli-developer/references/node-cli.md
-    --- a/cli-developer/references/node-cli.md
-    +++ b/cli-developer/references/node-cli.md
-    @@ -207,7 +207,7 @@
-     spinner.succeed('Done!');
-     
-     // Update text
-    -const spinner = ora('Starting...').start();
-    +spinner.start('Starting...');
-     spinner.text = 'Processing...';
-     await process();
-     spinner.text = 'Finalizing...';
-    ~ code-documenter/references/documentation-systems.md
-    --- a/code-documenter/references/documentation-systems.md
-    +++ b/code-documenter/references/documentation-systems.md
-    @@ -229,16 +229,20 @@
-     ### Code Example Testing
-     
-     ```python
-    -# doctest for Python examples
-    -"""
-    ->>> add(2, 3)
-    -5
-    ->>> add(-1, 1)
-    -0
-    -"""
-    -
-    +# example.py
-    +def add(a: int, b: int) -> int:
-    +    """
-    +    >>> add(2, 3)
-    +    5
-    +    >>> add(-1, 1)
-    +    0
-    +    """
-    +    return a + b
-    +```
-    +
-    +```bash
-     # Run tests
-    -python -m doctest -v docs/*.md
-    +python -m doctest -v example.py
-     ```
-     
-     ```javascript
-    ~ code-reviewer/SKILL.md
-    --- a/code-reviewer/SKILL.md
-    +++ b/code-reviewer/SKILL.md
-    @@ -12,7 +12,7 @@
-       role: specialist
-       scope: review
-       output-format: report
-    -  related-skills: security-reviewer, test-master, architecture-designer
-    +  related-skills: security-reviewer, test-master, architecture-designer, code-documenter
-       seo-title: Code Review
-       seo-description: Install the Code Reviewer skill in Claude Code, see what it checks in a pull request, from SQL injection to N+1 queries, and read an example review report.
-     ---
-    ~ cpp-pro/references/build-tooling.md
-    --- a/cpp-pro/references/build-tooling.md
-    +++ b/cpp-pro/references/build-tooling.md
-    @@ -310,7 +310,7 @@
-     
-     ## Conan Package Manager
-     
-    -```python
-    +```ini
-     # conanfile.txt
-     [requires]
-     fmt/10.1.1
-    ~ csharp-developer/references/aspnet-core.md
-    --- a/csharp-developer/references/aspnet-core.md
-    +++ b/csharp-developer/references/aspnet-core.md
-    @@ -392,3 +392,34 @@
-     | Options Pattern | Configuration | - |
-     | Output Caching | Performance | Configurable |
-     | Rate Limiting | API protection | Per partition |
-    +
-    +## ASP.NET Core 11 Additions for `net11.0`
-    +
-    +Use these only when the project targets `net11.0`. The sections above stay valid for .NET 10.
-    +
-    +- Minimal API validation runs asynchronous validators: attributes derived from `AsyncValidationAttribute` and types that implement `IAsyncValidatableObject`. Register validation with `builder.Services.AddValidation()`, and await the database or remote call inside the validator instead of blocking a thread.
-    +- `[ShortCircuit]` is the attribute form of the existing `.ShortCircuit()` endpoint convention. It works on Minimal API handlers and on MVC controllers and actions, and it accepts an optional status code such as `[ShortCircuit(404)]`.
-    +- Generated OpenAPI documents target OpenAPI 3.2 by default (the .NET 10 default is 3.1). Set `OpenApiOptions.OpenApiVersion` to `OpenApi3_1` or `OpenApi3_0` when downstream tooling cannot read 3.2 yet. The 3.2 support comes with an upgraded `Microsoft.OpenApi` dependency that has breaking changes of its own, so review document transformers and package usage when upgrading.
-    +
-    +```csharp
-    +var builder = WebApplication.CreateBuilder(args);
-    +
-    +// Register services before builder.Build()
-    +builder.Services.AddValidation();
-    +builder.Services.AddOpenApi(options =>
-    +{
-    +    // OpenAPI 3.2 is the .NET 11 default; set this only to target an earlier version
-    +    options.OpenApiVersion = Microsoft.OpenApi.OpenApiSpecVersion.OpenApi3_1;
-    +});
-    +
-    +var app = builder.Build();
-    +
-    +app.MapOpenApi();
-    +
-    +// Public probe only: runs right after routing and skips the remaining middleware
-    +app.MapGet("/health", [ShortCircuit] () => "Healthy");
-    +
-    +app.Run();
-    +```
-    +
-    +A short-circuited endpoint runs as soon as routing matches it, and the request ends there. The rest of the middleware pipeline is skipped, authentication and authorization included, along with CORS. Never put `[ShortCircuit]` or `.ShortCircuit()` on an endpoint that needs authentication or authorization; keep it for public responses such as a liveness probe or `robots.txt`. ASP.NET Core throws `InvalidOperationException` at request time when a short-circuited endpoint also carries `[Authorize]`, `RequireAuthorization()`, `[EnableCors]` or `RequireCors()` metadata. Protection that lives only in middleware gets no such error, so the check is yours to make. Middleware placed before `UseRouting` still runs.
-    ~ csharp-developer/references/entity-framework.md
-    --- a/csharp-developer/references/entity-framework.md
-    +++ b/csharp-developer/references/entity-framework.md
-    @@ -407,3 +407,29 @@
-     | Bulk delete | `.ExecuteDeleteAsync()` | .NET 7+ |
-     | Compiled query | `EF.CompileAsyncQuery()` | Reusable queries |
-     | Soft delete | Query filter | `HasQueryFilter()` |
-    +
-    +## EF Core 11 Additions for `net11.0`
-    +
-    +EF Core 11 requires .NET 11. Use `FullJoin` when the relational provider supports `FULL JOIN`, and `MaxByAsync` or `MinByAsync` when the provider can translate the query:
-    +
-    +```csharp
-    +var results = await context.Customers
-    +    .FullJoin(
-    +        context.Orders,
-    +        customer => customer.Id,
-    +        order => order.CustomerId,
-    +        (customer, order) => new { Customer = customer, Order = order })
-    +    .ToListAsync();
-    +
-    +var blogWithMostPosts = await context.Blogs
-    +    .MaxByAsync(blog => blog.Posts.Count());
-    +```
-    +
-    +Indexes and keys can use scalar properties nested in non-collection complex types:
-    +
-    +```csharp
-    +modelBuilder.Entity<Customer>()
-    +    .HasIndex(customer => customer.Address.PostalCode);
-    +```
-    +
-    +Verify provider-specific translation and migration behavior instead of assuming every database supports the same SQL.
-    ~ csharp-developer/references/modern-csharp.md
-    --- a/csharp-developer/references/modern-csharp.md
-    +++ b/csharp-developer/references/modern-csharp.md
-    @@ -246,3 +246,69 @@
-     | Collection expressions | C# 12 | `int[] x = [1, 2, 3];` |
-     | Init-only properties | C# 9 | `public string Name { get; init; }` |
-     | Record types | C# 9 | `record Person(string Name);` |
-    +
-    +## C# 15 on .NET 11
-    +
-    +Use these only when the project targets `net11.0`, where C# 15 is the default language version. Union types also need runtime types that ship with .NET 11. The C# 14 examples above stay valid for existing projects.
-    +
-    +```csharp
-    +// Union types and exhaustive switching
-    +public record class Cat(string Name);
-    +public record class Dog(string Name);
-    +public union Pet(Cat, Dog);
-    +
-    +public static class PetDescriber
-    +{
-    +    public static string Describe(Pet pet) => pet switch
-    +    {
-    +        Cat cat => cat.Name,
-    +        Dog dog => dog.Name
-    +    };
-    +}
-    +```
-    +
-    +A default union value holds `null`. Add a `null` arm wherever a default value can reach the switch.
-    +
-    +```csharp
-    +// Closed hierarchies give the compiler a known set of direct descendants
-    +public closed record class GateState;
-    +public record class Closed : GateState;
-    +public record class Open(float Percent) : GateState;
-    +
-    +public static class GateDescriber
-    +{
-    +    public static string Describe(GateState state) => state switch
-    +    {
-    +        Closed => "closed",
-    +        Open(var percent) => $"{percent}% open"
-    +    };
-    +}
-    +```
-    +
-    +The `closed` modifier is not transitive, and a non-closed descendant can still be extended outside its assembly.
-    +
-    +```csharp
-    +// Collection expression arguments configure the created collection
-    +string[] values = ["one", "two"];
-    +List<string> names = [with(capacity: values.Length * 2), .. values];
-    +
-    +// Labeled jumps target an enclosing loop
-    +int[][] rows = [[1, 2], [3, -1], [9, 4]];
-    +outer: foreach (var row in rows)
-    +{
-    +    foreach (var cell in row)
-    +    {
-    +        if (cell < 0)
-    +        {
-    +            continue outer; // next row
-    +        }
-    +
-    +        if (cell > 8)
-    +        {
-    +            break outer; // leave both loops
-    +        }
-    +    }
-    +}
-    +```
-    +
-    +Do not use the memory-safety preview syntax without explicitly enabling its preview language version and project settings.
-    ~ django-expert/references/authentication.md
-    --- a/django-expert/references/authentication.md
-    +++ b/django-expert/references/authentication.md
-    @@ -5,8 +5,11 @@
-     ```python
-     # settings.py
-     INSTALLED_APPS = [
-    -    ...
-    +    ...,
-         'rest_framework_simplejwt',
-    +    # Required by BLACKLIST_AFTER_ROTATION below. Run `python manage.py migrate` after adding it,
-    +    # and schedule `python manage.py flushexpiredtokens` daily to clear expired tokens.
-    +    'rest_framework_simplejwt.token_blacklist',
-     ]
-     
-     REST_FRAMEWORK = {
-    ~ dotnet-core-expert/references/entity-framework.md
-    --- a/dotnet-core-expert/references/entity-framework.md
-    +++ b/dotnet-core-expert/references/entity-framework.md
-    @@ -438,3 +438,29 @@
-     | `Update()` | Mark entity as modified |
-     | `Remove()` | Mark entity for deletion |
-     | `SaveChangesAsync()` | Persist changes to database |
-    +
-    +## EF Core 11 Additions for `net11.0`
-    +
-    +EF Core 11 requires .NET 11. Relational providers that support `FULL JOIN` can translate LINQ `FullJoin`, while `MaxByAsync` and `MinByAsync` select an entity by a key maximum or minimum:
-    +
-    +```csharp
-    +var results = await context.Customers
-    +    .FullJoin(
-    +        context.Orders,
-    +        customer => customer.Id,
-    +        order => order.CustomerId,
-    +        (customer, order) => new { Customer = customer, Order = order })
-    +    .ToListAsync();
-    +
-    +var blogWithMostPosts = await context.Blogs
-    +    .MaxByAsync(blog => blog.Posts.Count());
-    +```
-    +
-    +EF Core 11 also supports keys and indexes on scalar paths inside non-collection complex types:
-    +
-    +```csharp
-    +modelBuilder.Entity<Customer>()
-    +    .HasIndex(customer => customer.Address.PostalCode);
-    +```
-    +
-    +Check the selected database provider's SQL support and inspect generated migrations before deploying these patterns.
-    ~ dotnet-core-expert/references/minimal-apis.md
-    --- a/dotnet-core-expert/references/minimal-apis.md
-    +++ b/dotnet-core-expert/references/minimal-apis.md
-    @@ -317,3 +317,53 @@
-     | `app.MapGroup()` | Group related endpoints |
-     | `.WithTags()` | OpenAPI tag grouping |
-     | `.Produces<T>()` | Document response type |
-    +
-    +## ASP.NET Core 11 Additions for `net11.0`
-    +
-    +Use these only when the project targets `net11.0`. The .NET 10 and C# 14 guidance above is unchanged for existing LTS projects.
-    +
-    +- Minimal API validation runs asynchronous validators: attributes derived from `AsyncValidationAttribute` and types that implement `IAsyncValidatableObject`. Register validation with `builder.Services.AddValidation()`, and await the database or remote call inside the validator instead of blocking a thread.
-    +- `[ShortCircuit]` is the attribute form of the existing `.ShortCircuit()` endpoint convention. It works on Minimal API handlers and on MVC controllers and actions, and it accepts an optional status code such as `[ShortCircuit(404)]`.
-    +- Generated OpenAPI documents target OpenAPI 3.2 by default (the .NET 10 default is 3.1). Set `OpenApiOptions.OpenApiVersion` to `OpenApi3_1` or `OpenApi3_0` when downstream tooling cannot read 3.2 yet. The 3.2 support comes with an upgraded `Microsoft.OpenApi` dependency that has breaking changes of its own, so review document transformers and package usage when upgrading.
-    +
-    +```csharp
-    +var builder = WebApplication.CreateBuilder(args);
-    +
-    +// Register services before builder.Build()
-    +builder.Services.AddValidation();
-    +builder.Services.AddOpenApi(options =>
-    +{
-    +    // OpenAPI 3.2 is the .NET 11 default; set this only to target an earlier version
-    +    options.OpenApiVersion = Microsoft.OpenApi.OpenApiSpecVersion.OpenApi3_1;
-    +});
-    +
-    +var app = builder.Build();
-    +
-    +app.MapOpenApi();
-    +
-    +// Public probe only: runs right after routing and skips the remaining middleware
-    +app.MapGet("/health", [ShortCircuit] () => "Healthy");
-    +
-    +app.Run();
-    +```
-    +
-    +A short-circuited endpoint runs as soon as routing matches it, and the request ends there. The rest of the middleware pipeline is skipped, authentication and authorization included, along with CORS. Never put `[ShortCircuit]` or `.ShortCircuit()` on an endpoint that needs authentication or authorization; keep it for public responses such as a liveness probe or `robots.txt`. ASP.NET Core throws `InvalidOperationException` at request time when a short-circuited endpoint also carries `[Authorize]`, `RequireAuthorization()`, `[EnableCors]` or `RequireCors()` metadata. Protection that lives only in middleware gets no such error, so the check is yours to make. Middleware placed before `UseRouting` still runs.
-    +
-    +## C# 15 Types for `net11.0`
-    +
-    +C# 15 is the default language version for `net11.0` projects. It adds union types, closed hierarchies, collection expression arguments, and labeled `break`/`continue`. ASP.NET Core 11 serializes union types in JSON request and response bodies. Unions are not supported for route values, query strings, headers or form fields.
-    +
-    +```csharp
-    +public record class OpenGate;
-    +public record class ClosedGate;
-    +public union GateState(OpenGate, ClosedGate);
-    +
-    +public closed record class AccessState;
-    +public record class Granted : AccessState;
-    +public record class Denied(string Reason) : AccessState;
-    +```
-    +
-    +```csharp
-    +string[] values = ["one", "two"];
-    +List<string> names = [with(capacity: values.Length * 2), .. values];
-    +```
-    ~ fastapi-expert/SKILL.md
-    --- a/fastapi-expert/SKILL.md
-    +++ b/fastapi-expert/SKILL.md
-    @@ -13,7 +13,7 @@
+       author: https://github.com/awais786
+    @@ -11,7 +11,7 @@
+       scope: implementation
        output-format: code
-       upstream-docs: https://fastapi.tiangolo.com/
-       baseline: "FastAPI 0.165, Pydantic V2"
-    -  related-skills: fullstack-guardian, django-expert, test-master, flask-expert
-    +  related-skills: fullstack-guardian, django-expert, test-master, flask-expert, legacy-modernizer
+       upstream-docs: https://django-storages.readthedocs.io/en/latest/
+    -  baseline: "Django 4.2"
+    +  baseline: "Django 5.2"
+       related-skills: django-expert
      ---
      
-     # FastAPI Expert
-    ~ fastapi-expert/references/endpoints-routing.md
-    --- a/fastapi-expert/references/endpoints-routing.md
-    +++ b/fastapi-expert/references/endpoints-routing.md
-    @@ -117,14 +117,14 @@
-     from fastapi import Response
+    @@ -22,7 +22,7 @@
+     ## When to Use This Skill
      
-     @router.get("/", response_model=list[UserOut], response_model_exclude_unset=True)
-    -async def list_users(...) -> list[User]:
-    +async def list_users() -> list[User]:
-         ...
+     - Serving static and/or media files from AWS S3 instead of the local filesystem
+    -- Configuring the Django 4.2+ `STORAGES` dict or legacy `DEFAULT_FILE_STORAGE`
+    +- Configuring the Django 5.2+ `STORAGES` dict (or migrating off legacy `DEFAULT_FILE_STORAGE`)
+     - Separating public (CDN-served) and private (presigned) file backends
+     - Generating presigned download or direct browser-to-S3 upload URLs
+     - Fronting S3 with CloudFront and writing a least-privilege IAM policy
+    @@ -44,7 +44,7 @@
+     | Topic | Reference | Load When |
+     |-------|-----------|-----------|
+     | Official docs | https://django-storages.readthedocs.io/en/latest/ | An API or behaviour not covered here; read the docs for the version the project pins |
+    -| Settings & STORAGES | `references/configuration.md` | Core settings, 4.2+ vs legacy, CloudFront |
+    +| Settings & STORAGES | `references/configuration.md` | Core settings, 5.2+ vs legacy, CloudFront |
+     | Custom backends | `references/custom-backends.md` | Public vs. private buckets, per-field storage |
+     | Presigned URLs | `references/presigned-urls.md` | Download links, direct browser uploads |
+     | Testing & IAM | `references/testing-storages.md` | Mocking S3, IAM policy, common pitfalls |
+    @@ -101,7 +101,7 @@
      
-     @router.get("/{id}", responses={
-         200: {"model": UserOut},
-         404: {"description": "User not found"},
-     })
-    -async def get_user(...) -> User:
-    +async def get_user(id: int) -> User:
-         ...
+     1. **Credentials** — `grep -rn "AWS_SECRET_ACCESS_KEY\|aws_secret" settings/` → confirm values come from `os.environ`/`django-environ` or an IAM role, never literals committed to the repo.
+     2. **ACLs** — `grep -rn "default_acl\|AWS_DEFAULT_ACL" .` → on buckets created after April 2023, every value must be `None`. Any `"public-read"`/`"private"` will raise `AccessControlListNotSupported`; public access belongs in a bucket policy.
+    -3. **Storage backend** — confirm Django 4.2+ uses the `STORAGES` dict, not `DEFAULT_FILE_STORAGE`/`STATICFILES_STORAGE` (removed in Django 5.1, so silently ignored on 5.1/5.2/6.0); confirm the static class is `S3StaticStorage`, not a fabricated name.
+    +3. **Storage backend** — confirm Django 5.2+ uses the `STORAGES` dict, not `DEFAULT_FILE_STORAGE`/`STATICFILES_STORAGE` (removed in Django 5.1, so silently ignored on 5.1/5.2/6.0); confirm the static class is `S3StaticStorage`, not a fabricated name.
+     4. **Locations** — confirm `default` (media) and `staticfiles` have distinct `location` prefixes or buckets so `collectstatic` never collides with uploads.
+     5. **Region** — confirm `region_name` (or the global `AWS_S3_REGION_NAME`) matches the bucket's real region and that `AWS_S3_CUSTOM_DOMAIN` includes the region segment for non-`us-east-1` buckets.
+     6. **Presigning** — for private backends, confirm `querystring_auth=True` **and** `custom_domain=None`; confirm presigned `.url()` results aren't cached past `AWS_QUERYSTRING_EXPIRE`.
+    @@ -114,7 +114,7 @@
+     - Load AWS credentials from environment variables or an attached IAM role
+     - Set `default_acl=None` so bucket policies (not object ACLs) control access
+     - Give static and media files separate `location` prefixes or separate buckets
+    -- Use the `STORAGES` dict on Django 4.2+ (same config through 5.2 LTS and 6.0); `DEFAULT_FILE_STORAGE`/`STATICFILES_STORAGE` were removed in 5.1, so reserve them for < 4.2 only
+    +- Use the `STORAGES` dict on Django 5.2+ (5.2 LTS and 6.0; `STORAGES` was introduced in 4.2, and `DEFAULT_FILE_STORAGE`/`STATICFILES_STORAGE` were removed in 5.1)
+     - Set `custom_domain=None` on any backend that issues presigned URLs
+     - Mock S3 (`InMemoryStorage` or `moto`) in tests instead of hitting real buckets
+     
+    ~ django-storages-s3/references/configuration.md
+    --- a/django-storages-s3/references/configuration.md
+    +++ b/django-storages-s3/references/configuration.md
+    @@ -38,7 +38,7 @@
+     `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` entirely — boto3 picks up the
+     attached IAM role automatically. This is preferred over long-lived keys.
+     
+    -## Django 4.2+ — the `STORAGES` dict (recommended)
+    +## Django 5.2+ — the `STORAGES` dict (recommended)
+     
+     ```python
+     STORAGES = {
+    @@ -63,11 +63,11 @@
+     STATIC_URL = f"https://{AWS_S3_CUSTOM_DOMAIN}/static/"
      ```
      
-    ~ fastapi-expert/references/migration-from-django.md
-    --- a/fastapi-expert/references/migration-from-django.md
-    +++ b/fastapi-expert/references/migration-from-django.md
-    @@ -792,7 +792,7 @@
+    -The `STORAGES` dict is unchanged across Django 4.2, 5.x, and 6.0 — the same
+    -config above is correct on every release from 4.2 onward. Nothing extra is
+    +The `STORAGES` dict (introduced in Django 4.2) is unchanged on Django 5.2 LTS and 6.0 — the same
+    +config above is correct on every supported release. Nothing extra is
+     needed for Django 5.2 LTS or 6.0.
      
-     Run Django and FastAPI side-by-side, migrating endpoints incrementally.
+    -## Django < 4.2 (legacy)
+    +## Legacy settings (< 4.2; removed in 5.1)
      
-    -```python
-    +```nginx
-     # Nginx routing config
-     location /api/v2/ {
-         proxy_pass http://fastapi:8000;
+     ```python
+     DEFAULT_FILE_STORAGE = "storages.backends.s3boto3.S3Boto3Storage"
+    @@ -79,8 +79,8 @@
+     `DEFAULT_FILE_STORAGE` and `STATICFILES_STORAGE` were deprecated in Django 4.2
+     and **removed in Django 5.1**. They still function on 4.2 and 5.0 only — on 5.1,
+     5.2 LTS, and 6.0 they are gone and silently ignored, so the `STORAGES` dict is
+    -mandatory there. Use `STORAGES` on any project running 4.2 or newer; only reach
+    -for these settings on Django < 4.2.
+    +mandatory there. Use `STORAGES` on all supported Django releases (5.2 LTS and
+    +6.0); only reach for these legacy settings when maintaining older < 5.1 codebases.
+     
+     **Always** use separate `location` prefixes (e.g. `media/` and `static/`) or
+     separate buckets so that static and media files are never mixed — otherwise
+    ~ django-storages-s3/references/custom-backends.md
+    --- a/django-storages-s3/references/custom-backends.md
+    +++ b/django-storages-s3/references/custom-backends.md
+    @@ -4,7 +4,7 @@
+     documents accessed only through presigned URLs. There are two idiomatic ways to
+     do this.
+     
+    -## Option A — Named entries in the `STORAGES` dict (Django 4.2+)
+    +## Option A — Named entries in the `STORAGES` dict (Django 5.2+)
+     
+     Preferred on modern Django. Each named backend is just another key:
+     
+    @@ -58,7 +58,7 @@
+         contract = models.FileField(storage=storages["private_files"])
+     ```
+     
+    -`storages["..."]` is the Django 4.2+ accessor; it resolves lazily, so it is
+    +`storages["..."]` is the modern Django accessor (introduced in 4.2); it resolves lazily, so it is
+     safe to reference at class-definition time.
+     
+     ## Option B — Manual helper (all Django versions)
+    @@ -120,7 +120,7 @@
+     
+     | Situation | Use |
+     |-----------|-----|
+    -| Django 4.2+, backend is a fixed config | Option A (`STORAGES` dict) |
+    +| Django 5.2+, backend is a fixed config | Option A (`STORAGES` dict) |
+     | Django < 4.2 | Option B (manual helper) |
+     | Backend chosen dynamically at runtime | Option B |
+     
+    ~ django-storages-s3/references/testing-storages.md
+    --- a/django-storages-s3/references/testing-storages.md
+    +++ b/django-storages-s3/references/testing-storages.md
+    @@ -2,7 +2,7 @@
+     
+     ## Testing without hitting S3
+     
+    -### `InMemoryStorage` (Django 4.2+)
+    +### `InMemoryStorage` (Django 5.2+)
+     
+     Override the storage backend per test so nothing touches AWS:
+     
+    @@ -23,8 +23,8 @@
+             self.assertIn("test", obj.file.name)
+     ```
+     
+    -The `override_settings(STORAGES=...)` form above works on Django 4.2 through 6.0.
+    -For Django < 4.2 only, use
+    +The `override_settings(STORAGES=...)` form above works on Django 5.2 LTS and 6.0 (introduced in 4.2).
+    +For legacy Django < 4.2 only, use
+     `@override_settings(DEFAULT_FILE_STORAGE="django.core.files.storage.FileSystemStorage")`
+     — that setting was removed in Django 5.1, so it has no effect on 5.1+.
+     
+    @@ -94,7 +94,7 @@
+       hardcode or commit secrets.
+     - **Removed storage settings** — `DEFAULT_FILE_STORAGE` and `STATICFILES_STORAGE`
+       were deprecated in Django 4.2 and **removed in Django 5.1**. They are silently
+    -  ignored on 5.1, 5.2 LTS, and 6.0. Use the `STORAGES` dict on 4.2+.
+    +  ignored on 5.1, 5.2 LTS, and 6.0. Use the `STORAGES` dict on all supported releases.
+     - **Large uploads timing out** — For files > 100 MB, use presigned upload URLs for
+       direct browser-to-S3 uploads to bypass the Django server.
+     - **`file_overwrite=False` orphans replaced files** — With overwrite disabled, a
+    ~ fine-tuning-expert/SKILL.md
+    --- a/fine-tuning-expert/SKILL.md
+    +++ b/fine-tuning-expert/SKILL.md
+    @@ -11,6 +11,7 @@
+       role: expert
+       scope: implementation
+       output-format: code
+    +  baseline: "Transformers 5.26"
+       related-skills: devops-engineer
+     ---
+     
+    @@ -90,7 +91,7 @@
+         gradient_accumulation_steps=4,     # effective batch size = 16
+         learning_rate=2e-4,
+         lr_scheduler_type="cosine",
+    -    warmup_ratio=0.03,                 # always use warmup
+    +    warmup_steps=0.03,                 # always use warmup
+         fp16=False,
+         bf16=True,
+         logging_steps=10,
+    ~ fine-tuning-expert/references/hyperparameter-tuning.md
+    --- a/fine-tuning-expert/references/hyperparameter-tuning.md
+    +++ b/fine-tuning-expert/references/hyperparameter-tuning.md
+    @@ -366,7 +366,7 @@
+             # Learning rate
+             learning_rate=config.learning_rate,
+             lr_scheduler_type=config.scheduler_type,
+    -        warmup_ratio=config.warmup_ratio,
+    +        warmup_steps=config.warmup_ratio,
+     
+             # Optimization
+             weight_decay=config.weight_decay,
+    @@ -394,7 +394,7 @@
+             greater_is_better=False,
+     
+             # Misc
+    -        group_by_length=True,
+    +        train_sampling_strategy="group_by_length",
+             report_to=["wandb"],
+             run_name=f"{config.model_name.split('/')[-1]}-{config.method}"
+         )
+    @@ -439,7 +439,7 @@
+     
+         training_args = TrainingArguments(
+             output_dir="./hp_search",
+    -        evaluation_strategy="epoch",
+    +        eval_strategy="epoch",
+             save_strategy="no",
+             report_to="none"
+         )
+    @@ -514,7 +514,7 @@
+         per_device_train_batch_size=2,
+         gradient_accumulation_steps=8,
+         lr_scheduler_type="cosine",
+    -    warmup_ratio=0.1,
+    +    warmup_steps=0.1,
+         weight_decay=0.05,
+         max_grad_norm=0.3
+     )
+    @@ -528,7 +528,7 @@
+         per_device_train_batch_size=4,
+         gradient_accumulation_steps=4,
+         lr_scheduler_type="cosine",
+    -    warmup_ratio=0.03,
+    +    warmup_steps=0.03,
+         weight_decay=0.01,
+         max_grad_norm=1.0
+     )
+    @@ -542,7 +542,7 @@
+         per_device_train_batch_size=8,
+         gradient_accumulation_steps=2,
+         lr_scheduler_type="cosine",
+    -    warmup_ratio=0.03,
+    +    warmup_steps=0.03,
+         weight_decay=0.01,
+         max_grad_norm=1.0
+     )
     ~ fine-tuning-expert/references/lora-peft.md
     --- a/fine-tuning-expert/references/lora-peft.md
     +++ b/fine-tuning-expert/references/lora-peft.md
-    @@ -288,18 +288,18 @@
-         if param.requires_grad:
-             print(f"Training: {name}")
+    @@ -148,18 +148,18 @@
+         gradient_accumulation_steps=4,      # Effective batch size = 16
+         learning_rate=2e-4,                  # Higher LR for LoRA than full FT
+         lr_scheduler_type="cosine",
+    -    warmup_ratio=0.03,
+    +    warmup_steps=0.03,
+         logging_steps=10,
+         save_strategy="steps",
+         save_steps=100,
+    -    evaluation_strategy="steps",
+    +    eval_strategy="steps",
+         eval_steps=100,
+         bf16=True,
+         gradient_checkpointing=True,
+         gradient_checkpointing_kwargs={"use_reentrant": False},
+         optim="paged_adamw_8bit",            # Memory-efficient optimizer
+         max_grad_norm=0.3,
+    -    group_by_length=True,                # Group similar length sequences
+    +    train_sampling_strategy="group_by_length",  # Group similar length sequences
+         report_to="wandb"
+     )
      
-    -# Check 2: Increase rank or alpha
-    -config = LoraConfig(r=32, lora_alpha=64, ...)
-    -
-    -# Check 3: Reduce learning rate
-    -training_args = TrainingArguments(learning_rate=1e-4, ...)
-    +# Check 2: Increase rank or alpha (keep your other LoraConfig arguments; full config under LoRA Configuration)
-    +config = LoraConfig(r=32, lora_alpha=64)
-    +
-    +# Check 3: Reduce learning rate (keep your other TrainingArguments)
-    +training_args = TrainingArguments(learning_rate=1e-4)
+    ~ kotlin-specialist/SKILL.md
+    --- a/kotlin-specialist/SKILL.md
+    +++ b/kotlin-specialist/SKILL.md
+    @@ -12,13 +12,13 @@
+       scope: implementation
+       output-format: code
+       upstream-docs: https://kotlinlang.org/docs/home.html
+    -  baseline: "Kotlin 1.9"
+    +  baseline: "Kotlin 2.4"
+       related-skills: test-master
+     ---
+     
+     # Kotlin Specialist
+     
+    -Senior Kotlin developer with deep expertise in coroutines, Kotlin Multiplatform (KMP), and modern Kotlin 1.9+ patterns.
+    +Senior Kotlin developer with deep expertise in coroutines, Kotlin Multiplatform (KMP), and modern Kotlin 2.4+ patterns.
+     
+     ## Core Workflow
+     
+    @@ -148,7 +148,7 @@
+     
+     ## Knowledge Reference
+     
+    -Kotlin 1.9+, Coroutines, Flow API, StateFlow/SharedFlow, Kotlin Multiplatform, Jetpack Compose, Ktor, Arrow.kt, kotlinx.serialization, Detekt, ktlint, Gradle Kotlin DSL, JUnit 5, MockK, Turbine
+    +Kotlin 2.4+, Coroutines, Flow API, StateFlow/SharedFlow, Kotlin Multiplatform, Jetpack Compose, Ktor, Arrow.kt, kotlinx.serialization, Detekt, ktlint, Gradle Kotlin DSL, JUnit 5, MockK, Turbine
+     
+     Maintained by [@jeffallan](https://github.com/jeffallan), Principal Consultant at [Synergetic Solutions](https://synergetic.solutions)
+     
+    ~ kotlin-specialist/references/dsl-idioms.md
+    --- a/kotlin-specialist/references/dsl-idioms.md
+    +++ b/kotlin-specialist/references/dsl-idioms.md
+    @@ -204,7 +204,7 @@
+     // Usage
+     val email = "user@example.com"
+         .applyIf(email.isValidEmail()) {
+    -        toLowerCase()
+    +        lowercase()
+         }
      ```
      
-     ### Issue: Out of Memory
+    ~ kotlin-specialist/references/multiplatform-kmp.md
+    --- a/kotlin-specialist/references/multiplatform-kmp.md
+    +++ b/kotlin-specialist/references/multiplatform-kmp.md
+    @@ -27,23 +27,25 @@
+     
+     ```kotlin
+     // build.gradle.kts
+    +import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+    +
+     plugins {
+    -    kotlin("multiplatform") version "1.9.22"
+    -    kotlin("plugin.serialization") version "1.9.22"
+    +    kotlin("multiplatform") version "2.4.21"
+    +    kotlin("plugin.serialization") version "2.4.21"
+     }
+     
+     kotlin {
+         // JVM target
+         jvm {
+    -        compilations.all {
+    -            kotlinOptions.jvmTarget = "17"
+    +        compilerOptions {
+    +            jvmTarget.set(JvmTarget.JVM_17)
+             }
+         }
+     
+         // Android target
+         androidTarget {
+    -        compilations.all {
+    -            kotlinOptions.jvmTarget = "17"
+    +        compilerOptions {
+    +            jvmTarget.set(JvmTarget.JVM_17)
+             }
+         }
+     
+    @@ -282,13 +284,13 @@
+         UIApplication.sharedApplication.openURL(nsUrl ?: return)
+     }
+     
+    -// Freezing for thread safety (Kotlin/Native memory model)
+    +// Kotlin/Native memory manager shares objects across threads without freezing
+     class IosViewModel {
+         private val scope = MainScope()
+     
+         fun loadData() {
+             scope.launch {
+    -            val data = api.getData().freeze() // Freeze for iOS
+    +            val data = api.getData()
+                 updateUI(data)
+             }
+         }
+    @@ -376,5 +378,5 @@
+     | `jsMain` | JavaScript-specific code |
+     | `*Test` | Platform-specific tests |
+     | `dependsOn` | Source set hierarchy |
+    -| `.freeze()` | iOS memory model (legacy) |
+    +| `compilerOptions` | Type-safe Kotlin compiler DSL |
+     | `kotlin("multiplatform")` | KMP Gradle plugin |
+    ~ pandas-pro/SKILL.md
+    --- a/pandas-pro/SKILL.md
+    +++ b/pandas-pro/SKILL.md
+    @@ -12,7 +12,7 @@
+       scope: implementation
+       output-format: code
+       upstream-docs: https://pandas.pydata.org/docs/
+    -  baseline: "pandas 2.0"
+    +  baseline: "pandas 3.0"
+       related-skills: python-pro
+     ---
+     
+    @@ -65,15 +65,18 @@
+     df['tax'] = df['price'] * 0.2
+     ```
+     
+    -### Safe Subsetting with `.copy()`
+    +### Updating Values under Copy-on-Write
      
      ```python
-    -# Solution 1: Use QLoRA
-    -bnb_config = BitsAndBytesConfig(load_in_4bit=True, ...)
-    +# Solution 1: Use QLoRA (full quantization config under QLoRA Configuration)
-    +bnb_config = BitsAndBytesConfig(load_in_4bit=True)
+    -# ❌ AVOID: chained indexing triggers SettingWithCopyWarning
+    -df['A']['B'] = 1
+    +# ❌ AVOID: chained assignment never updates df (pandas 3 Copy-on-Write)
+    +df['score'][df['status'] == 'active'] = 0
      
-     # Solution 2: Enable gradient checkpointing
-     model.gradient_checkpointing_enable()
-    ~ flutter-expert/references/performance.md
-    --- a/flutter-expert/references/performance.md
-    +++ b/flutter-expert/references/performance.md
-    @@ -97,3 +97,9 @@
-     - **Widget rebuilds**: Minimize unnecessary rebuilds
-     - **Memory usage**: Watch for leaks
-     - **CPU profiler**: Identify bottlenecks
+    -# ✅ USE: .loc[] with explicit copy when mutating a subset
+    -subset = df.loc[df['status'] == 'active', :].copy()
+    -subset['score'] = subset['score'].fillna(0)
+    +# ✅ USE: one .loc[] assignment on the DataFrame itself
+    +df.loc[df['status'] == 'active', 'score'] = 0
     +
-    +## When Not to Optimize
-    +
-    +- Do not add `RepaintBoundary` without profile evidence; extra compositing layers can increase memory use.
-    +- Do not move work to an isolate without measuring; message passing and data copying can outweigh the benefit for small workloads.
-    +- Do not split widgets or add selectors on intuition alone; measure rebuilds and confirm improvements in profile mode on a representative device.
-    ~ golang-pro/SKILL.md
-    --- a/golang-pro/SKILL.md
-    +++ b/golang-pro/SKILL.md
-    @@ -22,12 +22,11 @@
+    +# A subset behaves as a copy: changing it leaves df untouched, no .copy() needed
+    +active = df.loc[df['status'] == 'active']
+    +active['score'] = active['score'].fillna(0)
+     ```
      
-     ## Core Workflow
+     ### GroupBy Aggregation
+    @@ -102,7 +105,7 @@
+     )
+     unmatched = merged[merged['_merge'] != 'both']
+     print(f"Unmatched rows: {len(unmatched)}")
+    -merged.drop(columns=['_merge'], inplace=True)
+    +merged = merged.drop(columns=['_merge'])
+     ```
      
-    -1. **Analyze architecture** — Review module structure, interfaces, and concurrency patterns
-    -2. **Design interfaces** — Create small, focused interfaces with composition
-    -3. **Implement** — Write idiomatic Go with proper error handling and context propagation; run `go vet ./...` before proceeding
-    -4. **Lint & validate** — Run `golangci-lint run` and fix all reported issues before proceeding
-    -5. **Optimize** — Profile with pprof, write benchmarks, eliminate allocations
-    -6. **Test** — Table-driven tests with `-race` flag, fuzzing, 80%+ coverage; confirm race detector passes before committing
-    +1. **Analyze and design** — Review module structure, interfaces, and concurrency patterns; create small, focused interfaces with composition
-    +2. **Implement** — Write idiomatic Go with proper error handling and context propagation; run `go vet ./...` before proceeding
-    +3. **Lint & validate** — Run `golangci-lint run` and fix all reported issues before proceeding
-    +4. **Optimize** — Profile with pprof, write benchmarks, eliminate allocations
-    +5. **Test** — Table-driven tests with `-race` flag, fuzzing, 80%+ coverage; confirm race detector passes before committing
+     ### Missing Value Handling
+    @@ -111,8 +114,8 @@
+     # Forward-fill then interpolate numeric gaps
+     df['price'] = df['price'].ffill().interpolate(method='linear')
      
-     ## Reference Guide
+    -# Fill categoricals with mode, numerics with median
+    -for col in df.select_dtypes(include='object'):
+    +# Fill text columns with mode, numerics with median
+    +for col in df.select_dtypes(include='str'):
+         df[col] = df[col].fillna(df[col].mode()[0])
+     for col in df.select_dtypes(include='number'):
+         df[col] = df[col].fillna(df[col].median())
+    @@ -162,12 +165,12 @@
+     - Use method chaining for readability
+     - Preserve index integrity through operations
+     - Validate data quality before and after transformations
+    -- Use `.copy()` when modifying subsets to avoid SettingWithCopyWarning
+    +- Modify a DataFrame through `.loc[]`/`.iloc[]` on the DataFrame itself; under Copy-on-Write a subset never writes back
      
-    ~ javascript-pro/references/browser-apis.md
-    --- a/javascript-pro/references/browser-apis.md
-    +++ b/javascript-pro/references/browser-apis.md
-    @@ -8,7 +8,7 @@
-     const data = await response.json();
+     ### MUST NOT DO
+     - Iterate over DataFrame rows with `.iterrows()` unless absolutely necessary
+     - Use chained indexing (`df['A']['B']`) — use `.loc[]` or `.iloc[]`
+    -- Ignore SettingWithCopyWarning messages
+    +- Ignore `ChainedAssignmentError` warnings: the assignment did not change the original
+     - Load entire large datasets without chunking
+     - Use deprecated methods (`.ix`, `.append()` — use `pd.concat()`)
+     - Convert to Python lists for operations possible in pandas
+    ~ pandas-pro/references/aggregation-groupby.md
+    --- a/pandas-pro/references/aggregation-groupby.md
+    +++ b/pandas-pro/references/aggregation-groupby.md
+    @@ -4,7 +4,7 @@
      
-     // POST with JSON
-    -const response = await fetch('/api/users', {
-    +const postResponse = await fetch('/api/users', {
-       method: 'POST',
-       headers: {
-         'Content-Type': 'application/json',
-    @@ -38,7 +38,7 @@
-     const controller = new AbortController();
-     setTimeout(() => controller.abort(), 5000);
+     ## Overview
      
-    -const response = await fetch('/api/data', {
-    +const abortResponse = await fetch('/api/data', {
-       signal: controller.signal
-     });
+    -Aggregation transforms data from individual records to summary statistics. This reference covers GroupBy, pivot tables, crosstab, and advanced aggregation patterns with pandas 2.0+.
+    +Aggregation transforms data from individual records to summary statistics. This reference covers GroupBy, pivot tables, crosstab, and advanced aggregation patterns with pandas 3.0+.
      
-    ~ kubernetes-specialist/references/service-mesh.md
-    --- a/kubernetes-specialist/references/service-mesh.md
-    +++ b/kubernetes-specialist/references/service-mesh.md
-    @@ -5,9 +5,19 @@
-     ## Istio Installation
-     
-     ```bash
-    -# Install Istio CLI
-    -curl -L https://istio.io/downloadIstio | sh -
-    -export PATH=$PWD/istio-*/bin:$PATH
-    +set -euo pipefail
-    +
-    +# Install a pinned Istio CLI. Set a supported release and your platform:
-    +# linux-amd64, linux-arm64, osx-amd64 or osx-arm64.
-    +ISTIO_VERSION=1.32.1
-    +ISTIO_TARBALL="istio-${ISTIO_VERSION}-linux-amd64.tar.gz"
-    +ISTIO_URL="https://github.com/istio/istio/releases/download/${ISTIO_VERSION}/${ISTIO_TARBALL}"
-    +curl -fsSLO "$ISTIO_URL" && curl -fsSLO "$ISTIO_URL.sha256"
-    +
-    +# Unpack only if the checksum Istio publishes matches (macOS: shasum -a 256 -c -)
-    +echo "$(cut -d' ' -f1 "${ISTIO_TARBALL}.sha256")  ${ISTIO_TARBALL}" | sha256sum -c - \
-    +  && tar -xzf "${ISTIO_TARBALL}"
-    +export PATH="$PWD/istio-${ISTIO_VERSION}/bin:$PATH"
-     
-     # Install Istio with default profile
-     istioctl install --set profile=default -y
-    @@ -318,9 +328,23 @@
-     ## Linkerd Installation
-     
-     ```bash
-    -# Install Linkerd CLI
-    -curl --proto '=https' --tlsv1.2 -sSfL https://run.linkerd.io/install | sh
-    -export PATH=$HOME/.linkerd2/bin:$PATH
-    +set -euo pipefail
-    +
-    +# Install a pinned Linkerd CLI. Open-source Linkerd ships weekly edge releases: pick one
-    +# not marked "not recommended" at https://linkerd.io/releases/ and set your platform
-    +# suffix: linux-amd64, linux-arm64, darwin or darwin-arm64.
-    +LINKERD2_VERSION=edge-26.12.1
-    +LINKERD_ASSET="linkerd2-cli-${LINKERD2_VERSION}-linux-amd64"
-    +curl --proto '=https' --tlsv1.2 -fsSLO \
-    +  "https://github.com/linkerd/linkerd2/releases/download/${LINKERD2_VERSION}/${LINKERD_ASSET}"
-    +
-    +# Linkerd publishes no checksum file; compare with the digest GitHub records (needs jq)
-    +LINKERD_SHA=$(curl -fsSL "https://api.github.com/repos/linkerd/linkerd2/releases/tags/${LINKERD2_VERSION}" \
-    +  | jq -r --arg n "$LINKERD_ASSET" '.assets[] | select(.name == $n) | .digest | ltrimstr("sha256:")')
-    +echo "${LINKERD_SHA}  ${LINKERD_ASSET}" | sha256sum -c - \
-    +  && mkdir -p "$HOME/.linkerd2/bin" \
-    +  && install -m 0755 "$LINKERD_ASSET" "$HOME/.linkerd2/bin/linkerd"
-    +export PATH="$HOME/.linkerd2/bin:$PATH"
-     
-     # Validate cluster
-     linkerd check --pre
-    ~ kubernetes-specialist/references/troubleshooting.md
-    --- a/kubernetes-specialist/references/troubleshooting.md
-    +++ b/kubernetes-specialist/references/troubleshooting.md
-    @@ -92,8 +92,8 @@
-     kubectl get configmap app-config -n production -o yaml
-     
-     kubectl get secret -n production
-    +# describe lists each key and its size in bytes; it never prints values
-     kubectl describe secret app-secrets -n production
-    -kubectl get secret app-secrets -n production -o jsonpath='{.data.password}' | base64 -d
-     
-     # Get PVCs and PVs
-     kubectl get pvc -n production
-    ~ laravel-specialist/references/livewire.md
-    --- a/laravel-specialist/references/livewire.md
-    +++ b/laravel-specialist/references/livewire.md
-    @@ -1,29 +1,33 @@
-     # Livewire Components
-     
-    +These examples target **Livewire 3**, with components in the `App\Livewire` namespace. Livewire 2 forms do not apply.
-    +
-     ## Component Patterns
-     
-     ```php
-    -namespace App\Http\Livewire;
-    -
-    +namespace App\Livewire;
-    +
-    +use Livewire\Attributes\Url;
-     use Livewire\Component;
-     use Livewire\WithPagination;
-    -use Livewire\WithFileUploads;
-     use App\Models\Post;
-     
-     class PostList extends Component
-     {
-    -    use WithPagination, WithFileUploads;
-    -
-    +    use WithPagination;
-    +
-    +    private const SORTABLE = ['title', 'created_at'];
-    +
-    +    #[Url(except: '')]
-         public string $search = '';
-    +
-    +    #[Url(except: 'created_at')]
-         public string $sortBy = 'created_at';
-    +
-         public string $sortDirection = 'desc';
-    +
-    +    #[Url]
-         public ?int $categoryId = null;
-    -
-    -    protected $queryString = [
-    -        'search' => ['except' => ''],
-    -        'sortBy' => ['except' => 'created_at'],
-    -        'categoryId' => ['except' => null],
-    -    ];
-     
-         public function updatingSearch(): void
-         {
-    @@ -42,11 +46,15 @@
-     
-         public function render()
-         {
-    +        // The browser can set any public property, so check both before they reach the query
-    +        $sortBy = in_array($this->sortBy, self::SORTABLE, true) ? $this->sortBy : 'created_at';
-    +        $sortDirection = $this->sortDirection === 'asc' ? 'asc' : 'desc';
-    +
-             return view('livewire.post-list', [
-                 'posts' => Post::query()
-                     ->when($this->search, fn($q) => $q->where('title', 'like', "%{$this->search}%"))
-                     ->when($this->categoryId, fn($q) => $q->where('category_id', $this->categoryId))
-    -                ->orderBy($this->sortBy, $this->sortDirection)
-    +                ->orderBy($sortBy, $sortDirection)
-                     ->paginate(10),
-             ]);
-         }
-    @@ -57,16 +65,16 @@
-     
-     ```blade
-     <div>
-    -    {{-- Search --}}
-    +    {{-- Search: .live syncs as the user types, debounced --}}
-         <input
-             type="text"
-    -        wire:model.debounce.300ms="search"
-    +        wire:model.live.debounce.300ms="search"
-             placeholder="Search posts..."
-             class="form-input"
-         >
-     
-    -    {{-- Filter by category --}}
-    -    <select wire:model="categoryId">
-    +    {{-- Filter by category: .live syncs on every change --}}
-    +    <select wire:model.live="categoryId">
-             <option value="">All Categories</option>
-             @foreach($categories as $category)
-                 <option value="{{ $category->id }}">{{ $category->name }}</option>
-    @@ -114,7 +122,7 @@
-     ## Form Component
-     
-     ```php
-    -namespace App\Http\Livewire;
-    +namespace App\Livewire;
-     
-     use Livewire\Component;
-     use App\Models\Post;
-    @@ -187,13 +195,14 @@
-     ## Form Template
-     
-     ```blade
-    -<form wire:submit.prevent="save">
-    -    {{-- Title --}}
-    +{{-- wire:submit prevents the default submit in Livewire 3 --}}
-    +<form wire:submit="save">
-    +    {{-- Title: .blur syncs on blur, so updated() validates each field as the user leaves it --}}
-         <div>
-             <label for="title">Title</label>
-             <input
-                 type="text"
-    -            wire:model.defer="title"
-    +            wire:model.blur="title"
-                 id="title"
-                 class="@error('title') border-red-500 @enderror"
-             >
-    @@ -206,7 +215,7 @@
-         <div>
-             <label for="content">Content</label>
-             <textarea
-    -            wire:model.defer="content"
-    +            wire:model.blur="content"
-                 id="content"
-                 class="@error('content') border-red-500 @enderror"
-             ></textarea>
-    @@ -278,7 +287,8 @@
-             'title' => 'required|min:3|unique:posts,title',
-         ];
-     
-    -    // Real-time validation
-    +    // Real-time validation: runs when a property syncs, so pair it with
-    +    // wire:model.blur or wire:model.live (plain wire:model syncs only on the next action)
-         public function updated($propertyName): void
-         {
-             $this->validateOnly($propertyName);
-    @@ -301,38 +311,41 @@
-     ## Events
-     
-     ```php
-    -// Emit event
-    +use Livewire\Attributes\On;
-    +
-    +// Dispatch event
-     class PostList extends Component
-     {
-         public function deletePost($postId): void
-         {
-             Post::find($postId)->delete();
-     
-    -        $this->emit('postDeleted', $postId);
-    +        $this->dispatch('post-deleted', postId: $postId);
-         }
-     }
-     
-     // Listen to event
-     class PostStats extends Component
-     {
-    -    protected $listeners = ['postDeleted' => 'updateStats'];
-    -
-    +    #[On('post-deleted')]
-         public function updateStats($postId): void
-         {
-             // Update statistics
-         }
-     }
-     
-    -// Emit to specific component
-    -$this->emitTo('post-stats', 'refresh');
-    -
-    -// Emit to parent/children
-    -$this->emitUp('saved');
-    -$this->emitSelf('refresh');
-    -
-    -// Browser events
-    -$this->dispatchBrowserEvent('post-saved', ['id' => $post->id]);
-    -```
-    +// Dispatch to a specific component
-    +$this->dispatch('refresh')->to(PostStats::class);
-    +
-    +// Dispatch to this component only
-    +$this->dispatch('refresh')->self();
-    +
-    +// Browser events: every dispatched event also reaches the browser,
-    +// with the named parameters in event.detail
-    +$this->dispatch('post-saved', id: $post->id);
-    +```
-    +
-    +Livewire 3 has one `dispatch()` for component and browser events, replacing Livewire 2's `emit`, `emitTo`, `emitSelf` and `dispatchBrowserEvent`. Livewire 2's `emitUp` has no direct replacement: dispatch a regular event and listen for it in the parent with `#[On]`, or call a parent method from the child's template with `$parent`, as in `wire:click="$parent.save()"`.
-     
-     ## Listen to Browser Events
-     
-    @@ -364,7 +377,7 @@
-         Status: {{ $status }}
-     </div>
-     
-    -{{-- Keep polling until condition --}}
-    +{{-- Keep polling while the tab is in the background --}}
-     <div wire:poll.keep-alive.2s>
-         <!-- content -->
-     </div>
-    @@ -477,13 +490,13 @@
-     
-     ## Performance Tips
-     
-    -1. **Use wire:model.defer** - Batch updates on form submit
-    -2. **Lazy load components** - Use wire:init for heavy operations
-    +1. **Keep wire:model deferred** - Plain wire:model syncs on the next action; add .live only where needed
-    +2. **Lazy load components** - Use the lazy attribute or #[Lazy] for heavy components
-     3. **Cache computed properties** - Use #[Computed] attribute
-     4. **Disable polling when hidden** - Use wire:poll.visible
-     5. **Optimize queries** - Eager load relationships
-     6. **Use wire:key** - Prevent re-rendering entire lists
-    -7. **Debounce input** - Use wire:model.debounce
-    +7. **Debounce input** - Use wire:model.live.debounce
-     8. **Use pagination** - Don't load all records at once
-     
-     ```php
-    ~ legacy-modernizer/SKILL.md
-    --- a/legacy-modernizer/SKILL.md
-    +++ b/legacy-modernizer/SKILL.md
-    @@ -11,7 +11,7 @@
-       role: specialist
-       scope: architecture
-       output-format: analysis-and-code
-    -  related-skills: test-master, devops-engineer
-    +  related-skills: test-master, devops-engineer, nestjs-expert, fastapi-expert
      ---
      
-     # Legacy Modernizer
-    ~ ml-pipeline/SKILL.md
-    --- a/ml-pipeline/SKILL.md
-    +++ b/ml-pipeline/SKILL.md
-    @@ -129,7 +129,7 @@
+    @@ -40,7 +40,7 @@
+     ### Multiple Columns, Multiple Aggregations
      
-     ## Constraints
+     ```python
+    -# Named aggregation (pandas 2.0+ preferred)
+    +# Named aggregation (pandas 3.0+ preferred)
+     result = df.groupby('department').agg(
+         avg_salary=('salary', 'mean'),
+         max_salary=('salary', 'max'),
+    @@ -122,16 +122,20 @@
+     ### Apply - Flexible Operations
      
-    -**Always:**
-    +### MUST DO
-     - Version all data, code, and models explicitly (DVC, Git tags, model registry)
-     - Pin dependencies and random seeds for reproducible training environments
-     - Log all hyperparameters, metrics, and artifacts to experiment tracking
-    @@ -138,7 +138,7 @@
-     - Implement error handling, retry logic, and pipeline alerting
-     - Separate training and inference code clearly
+     ```python
+    -# Apply runs function on each group DataFrame
+    +# Apply runs function on each group DataFrame. In pandas 3 the function
+    +# never sees the grouping column; the result carries it as an index level
+     def top_n_by_salary(group, n=2):
+         return group.nlargest(n, 'salary')
      
-    -**Never:**
-    +### MUST NOT DO
-     - Run training without experiment tracking or without logging hyperparameters
-     - Deploy a model without recorded validation metrics
-     - Use non-reproducible random states or skip data validation
-    ~ ml-pipeline/references/pipeline-orchestration.md
-    --- a/ml-pipeline/references/pipeline-orchestration.md
-    +++ b/ml-pipeline/references/pipeline-orchestration.md
-    @@ -500,7 +500,7 @@
+     top_earners = df.groupby('department').apply(top_n_by_salary, n=2)
      
-     ### Modern Flow-Based Pipeline
+    -# Reset index after apply
+    -top_earners = df.groupby('department', group_keys=False).apply(
+    -    top_n_by_salary, n=2
+    -).reset_index(drop=True)
+    +# Turn department back into a column, then reset the row index
+    +top_earners = (
+    +    df.groupby('department')
+    +    .apply(top_n_by_salary, n=2)
+    +    .reset_index(level='department')
+    +    .reset_index(drop=True)
+    +)
      
+     # Complex group operations
+     def group_summary(group):
+    @@ -142,7 +146,7 @@
+             'avg_tenure': group['years'].mean(),
+         })
+     
+    -summary = df.groupby('department').apply(group_summary)
+    +summary = df.groupby('department').apply(group_summary)  # department is the index
+     ```
+     
+     ### Filter - Keep/Remove Groups
+    @@ -237,7 +241,7 @@
+         index='product',
+         columns='region',
+         aggfunc='sum',
+    -    observed=True  # pandas 2.0+ default changed
+    +    observed=True  # default since pandas 3.0
+     )
+     ```
+     
+    @@ -384,15 +388,17 @@
+             'sum': group['salary'].sum(),
+         })
+     
+    -summary = df.groupby('department').apply(full_summary)
+    +summary = df.groupby('department').apply(full_summary)  # department is the index
+     ```
+     
+     ### Top N Per Group
+     
+     ```python
+    -# Top 2 salaries per department
+    -top_2 = df.groupby('department', group_keys=False).apply(
+    -    lambda x: x.nlargest(2, 'salary')
+    +# Top 2 salaries per department (department comes back as an index level)
+    +top_2 = (
+    +    df.groupby('department')
+    +    .apply(lambda x: x.nlargest(2, 'salary'))
+    +    .reset_index(level='department')
+     )
+     
+     # Using head after sorting
+    @@ -401,8 +407,10 @@
+     ).head(2)
+     
+     # Bottom N
+    -bottom_2 = df.groupby('department', group_keys=False).apply(
+    -    lambda x: x.nsmallest(2, 'salary')
+    +bottom_2 = (
+    +    df.groupby('department')
+    +    .apply(lambda x: x.nsmallest(2, 'salary'))
+    +    .reset_index(level='department')
+     )
+     ```
+     
+    @@ -454,7 +462,7 @@
+     df = df.sort_values('department')
+     grouped = df.groupby('department', sort=False)  # Already sorted
+     
+    -# Use observed=True for categorical columns (pandas 2.0+ default)
+    +# Use observed=True for categorical columns (the default since pandas 3.0)
+     df['department'] = df['department'].astype('category')
+     grouped = df.groupby('department', observed=True)['salary'].mean()
+     
+    ~ pandas-pro/references/data-cleaning.md
+    --- a/pandas-pro/references/data-cleaning.md
+    +++ b/pandas-pro/references/data-cleaning.md
+    @@ -4,7 +4,7 @@
+     
+     ## Overview
+     
+    -Data cleaning is critical for reliable analysis. This reference covers handling missing values, duplicates, type conversion, and data validation with pandas 2.0+ patterns.
+    +Data cleaning is critical for reliable analysis. This reference covers handling missing values, duplicates, type conversion, and data validation with pandas 3.0+ patterns.
+     
+     ---
+     
+    @@ -164,8 +164,8 @@
+     df_clean = df.drop_duplicates(subset=['id'])
+     df_clean = df.drop_duplicates(subset=['name', 'email'], keep='last')
+     
+    -# In-place modification
+    -df.drop_duplicates(inplace=True)
+    +# Reassign rather than inplace=True (deprecated since pandas 3.1)
+    +df = df.drop_duplicates()
+     ```
+     
+     ### Handling Duplicates with Aggregation
+    @@ -202,13 +202,13 @@
+     
+     # Safe conversion with errors handling
+     df['age'] = pd.to_numeric(df['age'], errors='coerce')  # Invalid -> NaN
+    -df['age'] = pd.to_numeric(df['age'], errors='ignore')  # Keep original if invalid
+     
+     # Convert multiple columns
+     df = df.astype({'age': 'int64', 'salary': 'float64'})
+     
+    -# Convert object to string (pandas 2.0+ StringDtype)
+    -df['name'] = df['name'].astype('string')  # Nullable string type
+    +# pandas 3.0+ infers text as the default 'str' dtype (missing values are NaN)
+    +# Convert to 'string' for the nullable variant that uses pd.NA
+    +df['name'] = df['name'].astype('string')
+     ```
+     
+     ### Datetime Conversion
+    @@ -251,12 +251,12 @@
+     )
+     
+     # Check memory savings
+    -print(f"Object: {df['department'].nbytes}")
+    +print(f"str: {df['department'].nbytes}")
+     df['department'] = df['department'].astype('category')
+     print(f"Category: {df['department'].nbytes}")
+     ```
+     
+    -### Nullable Integer Types (pandas 2.0+)
+    +### Nullable Integer Types (pandas 3.0+)
+     
+     ```python
+     # Standard int doesn't support NaN
+    @@ -462,7 +462,7 @@
+     3. **Use nullable types** - `Int64`, `string`, `boolean` for proper NA handling
+     4. **Validate after cleaning** - Ensure data meets expectations
+     5. **Use method chaining** - Readable, maintainable cleaning pipelines
+    -6. **Copy before modifying** - Avoid SettingWithCopyWarning
+    +6. **Reassign results** - Under Copy-on-Write a subset never writes back, so assign to the original (`df = ...` or `df.loc[...] = ...`)
+     7. **Handle edge cases** - Empty strings, whitespace, invalid formats
+     
+     ---
+    ~ pandas-pro/references/dataframe-operations.md
+    --- a/pandas-pro/references/dataframe-operations.md
+    +++ b/pandas-pro/references/dataframe-operations.md
+    @@ -4,7 +4,7 @@
+     
+     ## Overview
+     
+    -DataFrame operations form the foundation of pandas work. This reference covers indexing, selection, filtering, and sorting with pandas 2.0+ best practices.
+    +DataFrame operations form the foundation of pandas work. This reference covers indexing, selection, filtering, and sorting with pandas 3.0+ best practices.
+     
+     ---
+     
+    @@ -218,17 +218,14 @@
+     sorted_df = df.iloc[df['name'].str.len().argsort()]
+     ```
+     
+    -### In-Place Sorting
+    -
     -```python
-    +````python
-     from prefect import flow, task, get_run_logger
-     from prefect.artifacts import create_markdown_artifact
-     from prefect.tasks import task_input_hash
-    @@ -705,7 +705,7 @@
-         )
+    -# Modify DataFrame in place
+    -df.sort_values('age', inplace=True)
+    +### Reassigning Instead of `inplace=True`
+    +
+    +```python
+    +# inplace=True on sort_values() and reset_index() is deprecated since pandas 3.1
+    +# (PDEP-8) and never avoided a copy, so reassign the result
+    +df = df.sort_values('age')
      
-         deployment.apply()
-    -```
-    +````
+     # Reset index after sorting
+    -df.sort_values('age', inplace=True)
+    -df.reset_index(drop=True, inplace=True)
+    -
+    -# Or chain
+     df = df.sort_values('age').reset_index(drop=True)
+     ```
+     
+    @@ -348,25 +345,23 @@
      
      ---
      
-    ~ monitoring-expert/references/application-profiling.md
-    --- a/monitoring-expert/references/application-profiling.md
-    +++ b/monitoring-expert/references/application-profiling.md
-    @@ -24,8 +24,8 @@
+    -## Copying DataFrames
+    -
+    -### When to Use `.copy()`
+    -
+    -```python
+    -# ALWAYS copy when modifying a subset
+    -subset = df[df['age'] > 25].copy()
+    -subset['new_col'] = 100  # Safe, no SettingWithCopyWarning
+    -
+    -# Without copy - may raise warning or fail silently
+    -# BAD:
+    -# subset = df[df['age'] > 25]
+    -# subset['new_col'] = 100  # SettingWithCopyWarning!
+    -
+    -# Deep copy (default) - copies data
+    -df_copy = df.copy()  # or df.copy(deep=True)
+    -
+    -# Shallow copy - shares data, only copies structure
+    -df_shallow = df.copy(deep=False)
+    +## Copy-on-Write
+    +
+    +### Subsets Behave as Copies
+    +
+    +In pandas 3.0+ Copy-on-Write is the only mode. Any subset, or any result of a method, behaves as a copy of the original, and `SettingWithCopyWarning` no longer exists.
+    +
+    +```python
+    +# Modifying a subset changes the subset only; df is unchanged and nothing warns
+    +subset = df[df['age'] > 25]
+    +subset['new_col'] = 100
+    +
+    +# To change df, assign through .loc on df itself
+    +df.loc[df['age'] > 25, 'new_col'] = 100
+    +
+    +# .copy() is no longer needed to silence a warning; use it when you want an
+    +# eager copy that shares no memory with the original
+    +df_copy = df.copy()
+     ```
      
-     ### Built-in Node.js Profiler
+     ---
+    @@ -376,7 +371,7 @@
+     1. **Use `.loc[]` and `.iloc[]`** - Never use chained indexing
+     2. **Parenthesize conditions** - `(cond1) & (cond2)` not `cond1 & cond2`
+     3. **Use `.query()` for readability** - Especially with complex filters
+    -4. **Copy before modifying subsets** - Always use `.copy()`
+    +4. **Modify the original directly** - Assign with `.loc[]` on the DataFrame itself; a subset never writes back
+     5. **Use vectorized operations** - Avoid row iteration for filtering
+     6. **Handle NaN explicitly** - Use `na=False` in string operations
+     7. **Prefer method chaining** - Use `.assign()` for column creation
+    @@ -386,11 +381,11 @@
+     ## Anti-Patterns to Avoid
      
-    -```javascript
-    -// Start profiling
-    +```bash
-    +# Start profiling
-     node --prof app.js
+     ```python
+    -# BAD: Chained indexing
+    -df['A']['B'] = value  # May not work, raises warning
+    -
+    -# GOOD: Use .loc
+    -df.loc[:, ('A', 'B')] = value
+    +# BAD: Chained assignment
+    +df['A']['B'] = value  # Never updates df under Copy-on-Write (ChainedAssignmentError warning)
+    +
+    +# GOOD: Use .loc (row label, then column)
+    +df.loc['B', 'A'] = value
+     # Or for row selection then assignment:
+     df.loc[df['A'] > 0, 'B'] = value
      
-     # Process the output
-    ~ nestjs-expert/SKILL.md
-    --- a/nestjs-expert/SKILL.md
-    +++ b/nestjs-expert/SKILL.md
-    @@ -13,7 +13,7 @@
+    ~ pandas-pro/references/merging-joining.md
+    --- a/pandas-pro/references/merging-joining.md
+    +++ b/pandas-pro/references/merging-joining.md
+    @@ -4,7 +4,7 @@
+     
+     ## Overview
+     
+    -Combining DataFrames is essential for working with relational data. This reference covers merge, join, concat, and advanced combination strategies with pandas 2.0+.
+    +Combining DataFrames is essential for working with relational data. This reference covers merge, join, concat, and advanced combination strategies with pandas 3.0+.
+     
+     ---
+     
+    @@ -157,7 +157,7 @@
+     ### Validate Merge Cardinality
+     
+     ```python
+    -# Validate merge relationships (pandas 2.0+)
+    +# Validate merge relationships (pandas 3.0+)
+     # Raises MergeError if validation fails
+     
+     # One-to-one: each key appears at most once in both DataFrames
+    ~ pandas-pro/references/performance-optimization.md
+    --- a/pandas-pro/references/performance-optimization.md
+    +++ b/pandas-pro/references/performance-optimization.md
+    @@ -4,7 +4,7 @@
+     
+     ## Overview
+     
+    -Optimizing pandas performance is critical for production workflows. This reference covers memory optimization, vectorization, chunking, and profiling with pandas 2.0+.
+    +Optimizing pandas performance is critical for production workflows. This reference covers memory optimization, vectorization, chunking, and profiling with pandas 3.0+.
+     
+     ---
+     
+    @@ -58,11 +58,13 @@
+             dtype = df[col].dtype
+             nunique = df[col].nunique()
+     
+    -        if dtype == 'object':
+    +        if dtype == 'str' or dtype == 'object':
+                 if nunique / len(df) < 0.5:  # Less than 50% unique
+                     suggestions.append(f"Convert to category (only {nunique} unique)")
+    +            elif dtype == 'object':
+    +                suggestions.append("Consider str dtype")
+                 else:
+    -                suggestions.append("Consider string dtype")
+    +                suggestions.append("OK")
+             elif dtype == 'int64':
+                 if df[col].max() < 2**31 and df[col].min() >= -2**31:
+                     suggestions.append("Downcast to int32")
+    @@ -117,7 +119,7 @@
+     # Especially effective when unique values << total rows
+     
+     # Before
+    -print(f"Object dtype: {df['category'].memory_usage(deep=True) / 1e6:.2f} MB")
+    +print(f"str dtype: {df['category'].memory_usage(deep=True) / 1e6:.2f} MB")
+     
+     # After
+     df['category'] = df['category'].astype('category')
+    @@ -125,10 +127,10 @@
+     
+     # Automatic conversion for low-cardinality columns
+     def optimize_categories(df: pd.DataFrame, threshold: float = 0.5) -> pd.DataFrame:
+    -    """Convert object columns to category if unique ratio < threshold."""
+    +    """Convert text columns to category if unique ratio < threshold."""
+         df = df.copy()
+     
+    -    for col in df.select_dtypes(include=['object']).columns:
+    +    for col in df.select_dtypes(include=['str']).columns:
+             unique_ratio = df[col].nunique() / len(df)
+             if unique_ratio < threshold:
+                 df[col] = df[col].astype('category')
+    @@ -152,7 +154,7 @@
+     print(f"Dense: {df_sparse['dense_col'].memory_usage() / 1e6:.4f} MB")
+     ```
+     
+    -### Nullable Types (pandas 2.0+)
+    +### Nullable Types (pandas 3.0+)
+     
+     ```python
+     # Use nullable types for proper NA handling with memory efficiency
+    @@ -164,8 +166,8 @@
+         'category': 'category', # Categorical
+     })
+     
+    -# Arrow-backed types for even better memory (pandas 2.0+)
+    -df['name'] = df['name'].astype('string[pyarrow]')
+    +# Text columns default to the 'str' dtype, Arrow-backed when pyarrow is installed (pandas 3.0+)
+    +df['name'] = df['name'].astype('str')
+     df['category'] = df['category'].astype('category')
+     ```
+     
+    @@ -189,7 +191,8 @@
+     df['result'] = np.where(df['value'] > 0, df['value'] * 2, 0)
+     
+     # GOOD: Vectorized with boolean indexing
+    -df['result'] = 0
+    +# Start with the final dtype. pandas 3 raises rather than upcast int to float
+    +df['result'] = 0.0
+     df.loc[df['value'] > 0, 'result'] = df.loc[df['value'] > 0, 'value'] * 2
+     ```
+     
+    @@ -386,8 +389,8 @@
+     # Using eval (faster for large DataFrames)
+     df['result'] = pd.eval('df.a + df.b * df.c - df.d')
+     
+    -# In-place with inplace parameter
+    -df.eval('result = a + b * c - d', inplace=True)
+    +# Assign the result (inplace=True is deprecated since pandas 3.1)
+    +df = df.eval('result = a + b * c - d')
+     ```
+     
+     ---
+    @@ -421,7 +424,7 @@
+     ### Observed Categories
+     
+     ```python
+    -# For categorical columns, use observed=True (pandas 2.0+ default)
+    +# For categorical columns, use observed=True (the default since pandas 3.0)
+     df['category'] = df['category'].astype('category')
+     
+     # Avoid computing for unobserved categories
+    ~ php-pro/SKILL.md
+    --- a/php-pro/SKILL.md
+    +++ b/php-pro/SKILL.md
+    @@ -12,7 +12,7 @@
+       scope: implementation
        output-format: code
-       upstream-docs: https://docs.nestjs.com/
-       baseline: "NestJS 11"
-    -  related-skills: fullstack-guardian, test-master, devops-engineer
-    +  related-skills: fullstack-guardian, test-master, devops-engineer, legacy-modernizer
+       upstream-docs: https://www.php.net/manual/en/
+    -  baseline: "PHP 8.3, Laravel 12, Symfony 7.4"
+    +  baseline: "PHP 8.3, Laravel 13, Symfony 7.4"
+       related-skills: fullstack-guardian, fastapi-expert
      ---
      
-     # NestJS Expert
-    ~ python-pro/references/packaging.md
-    --- a/python-pro/references/packaging.md
-    +++ b/python-pro/references/packaging.md
-    @@ -365,7 +365,7 @@
+    @@ -207,7 +207,7 @@
      
-     ## Dependency Management Best Practices
+     ## Knowledge Reference
      
-    -```python
-    +```text
-     # Pin dependencies for applications
-     requests==2.31.0
-     pydantic==2.5.2
-    ~ security-reviewer/references/infrastructure-security.md
-    --- a/security-reviewer/references/infrastructure-security.md
-    +++ b/security-reviewer/references/infrastructure-security.md
-    @@ -134,10 +134,12 @@
-     ### CIS Benchmark Scanning
+    -PHP 8.3+, Laravel 12, Symfony 7.4, Composer, PHPStan, Psalm, PHPUnit, Pest, Eloquent ORM, Doctrine, PSR standards, Swoole, ReactPHP, Redis, MySQL/PostgreSQL, REST/GraphQL APIs
+    +PHP 8.3+, Laravel 13, Symfony 7.4, Composer, PHPStan, Psalm, PHPUnit, Pest, Eloquent ORM, Doctrine, PSR standards, Swoole, ReactPHP, Redis, MySQL/PostgreSQL, REST/GraphQL APIs
      
-     ```bash
-    -# Docker CIS benchmark
-    -docker run --net host --pid host --cap-add audit_control \
-    -  -v /var/lib:/var/lib -v /var/run/docker.sock:/var/run/docker.sock \
-    -  docker/docker-bench-security
-    +# Docker CIS benchmark. Run only on a host you are authorized to audit: it needs root
-    +# and the Docker daemon. The docker/docker-bench-security image on Docker Hub is out of
-    +# date, so run the script from a release tag.
-    +git clone --depth 1 --branch v1.6.1 https://github.com/docker/docker-bench-security.git
-    +cd docker-bench-security
-    +sudo sh docker-bench-security.sh
+     Maintained by [@jeffallan](https://github.com/jeffallan), Principal Consultant at [Synergetic Solutions](https://synergetic.solutions)
      
-     # Kubernetes CIS benchmark
-     kube-bench run --targets master,node
-    ~ security-reviewer/references/secret-scanning.md
-    --- a/security-reviewer/references/secret-scanning.md
-    +++ b/security-reviewer/references/secret-scanning.md
-    @@ -80,14 +80,18 @@
+    ~ react-native-expert/SKILL.md
+    --- a/react-native-expert/SKILL.md
+    +++ b/react-native-expert/SKILL.md
+    @@ -11,6 +11,8 @@
+       role: specialist
+       scope: implementation
+       output-format: code
+    +  upstream-docs: https://reactnative.dev/docs/getting-started
+    +  baseline: "React Native 0.73, Expo SDK 50"
+       related-skills: react-expert, flutter-expert, test-master, firebase-expert
+     ---
      
-     ## CI/CD Integration
+    @@ -38,6 +40,7 @@
      
-    +### GitHub Actions
-    +
-     ```yaml
-    -# GitHub Actions
-     - name: Gitleaks
-       uses: gitleaks/gitleaks-action@v2
-       env:
-         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-    +```
+     | Topic | Reference | Load When |
+     |-------|-----------|-----------|
+    +| Official docs | https://reactnative.dev/docs/getting-started | An API or behaviour not covered here; read the docs for the version the project pins |
+     | Navigation | `references/expo-router.md` | Expo Router, tabs, stacks, deep linking |
+     | Platform | `references/platform-handling.md` | iOS/Android code, SafeArea, keyboard |
+     | Lists | `references/list-optimization.md` | FlatList, performance, memo |
+    ~ ticket-guard/SKILL.md
+    --- a/ticket-guard/SKILL.md
+    +++ b/ticket-guard/SKILL.md
+    @@ -18,7 +18,7 @@
      
-    -# GitLab CI
-    +### GitLab CI
-    +
-    +```yaml
-     secret_detection:
-       image: zricethezav/gitleaks
-       script:
-    ~ spark-engineer/references/partitioning-caching.md
-    --- a/spark-engineer/references/partitioning-caching.md
-    +++ b/spark-engineer/references/partitioning-caching.md
-    @@ -22,7 +22,7 @@
+     **Ticket rules, kept through compaction:**
      
-     # Recommended formula
-     total_cores = num_executors * cores_per_executor
-    -recommended_partitions = total_cores * 2 to 3
-    +recommended_partitions = total_cores * 2  # Start at 2 per core; increase up to 3 as needed
+    -1. RED first: the failing test and its `guard run red` record come before any implementation edit. A collection or import error is not RED.
+    +1. RED first: the failing test and its `guard run red` record come before any implementation edit. A collection or import error is not RED, and neither is a run in which a test the ticket did not add or change fails too. The guard checks that last point only for a plain `pytest` or `python -m unittest` command, with at most one leading `cd <dir> &&` and a bare `uv run` or `poetry run` before the runner. It accepts any other command and notes `failed tests: not checked`.
+     2. After RED the test files are frozen. Never edit, delete, skip or weaken them to get a pass.
+     3. Under unattended rules: never call `AskUserQuestion`, never write to the tracker, never push. A stuck ticket goes through `guard block <ticket> "<reason>"`; its dependents get `"depends on <ticket>"`.
+     4. `BLOCKED:` ends a turn only for a spec-wide stop named in the goal prompt's `<stops>`.
+    ~ ticket-guard/references/hooks-and-commands.md
+    --- a/ticket-guard/references/hooks-and-commands.md
+    +++ b/ticket-guard/references/hooks-and-commands.md
+    @@ -1,6 +1,6 @@
+     # Hooks and Guard Commands
      
-     # Target partition size: 128MB - 256MB per partition (rule of thumb; official defaults: maxPartitionBytes 128MB on read, advisoryPartitionSizeInBytes 64MB for AQE)
-     # For 100GB data with 128MB target: ~800 partitions
-    ~ spark-engineer/references/streaming-patterns.md
-    --- a/spark-engineer/references/streaming-patterns.md
-    +++ b/spark-engineer/references/streaming-patterns.md
-    @@ -699,10 +699,10 @@
-     # 1. Increase Kafka partitions for parallelism
-     # Consumer parallelism = Kafka partitions
+    -What each ticket-guard hook does, and the guard commands the ticket commands call. The guard ships with the plugin as one Python file, `runtime/guard.pyz`; every call is written `guard ...` and runs as `uv run -q --no-project --python ">=3.11" "${CLAUDE_PLUGIN_ROOT}/runtime/guard.pyz" ...`. uv supplies a Python 3.11 or later when the machine has none, and nothing is fetched from PyPI. Active markers, run evidence, logs and blocked patches live under `$(git rev-parse --git-dir)/ticket-guard/`, so nothing written there is committed and each worktree has its own. Owner decisions (`decisions.jsonl`) live in the common git directory, `$(git rev-parse --git-common-dir)/ticket-guard/decisions.jsonl`, so decisions recorded in one worktree are shared across every worktree of the repository (any legacy per-worktree `decisions.jsonl` is moved there once on first access); `guard decisions export` copies a spec's decisions to its `review/` folder for git history, and on another clone the owner runs `guard decisions import` to add them to that clone's store. The gate reads only the local store.
+    +What each ticket-guard hook does, and the guard commands the ticket commands call. The guard ships with the plugin as one Python file, `runtime/guard.pyz`; every call is written `guard ...` and runs as `uv run -q --no-project --python ">=3.11" "${CLAUDE_PLUGIN_ROOT}/runtime/guard.pyz" ...`. uv supplies a Python 3.11 or later when the machine has none, and nothing is fetched from PyPI. Active markers, run evidence, logs and blocked patches live under `$(git rev-parse --git-dir)/ticket-guard/`, so nothing written there is committed and each worktree has its own. Owner decisions (`decisions.jsonl`) live in the common git directory, `$(git rev-parse --git-common-dir)/ticket-guard/decisions.jsonl`, so decisions recorded in one worktree are shared across every worktree of the repository (any legacy per-worktree `decisions.jsonl` is moved there once on first access); `guard decisions export` copies a spec's decisions to its `review/` folder for git history, and on another clone the owner runs `guard decisions import` to add them to that clone's store. Both carry each record's `kind` and `digest`, which bind a decision to what the owner ruled on. The gate reads only the local store.
      
-    -# 2. Tune maxOffsetsPerTrigger
-    -query = df.readStream \
-    +# 2. Tune maxOffsetsPerTrigger to allow more data per batch
-    +df = spark.readStream \
-         .format("kafka") \
-    -    .option("maxOffsetsPerTrigger", 500000) \  # More data per batch
-    +    .option("maxOffsetsPerTrigger", 500000) \
-         .load()
+     ## When to use this reference
      
-     # 3. Optimize shuffle partitions
-    ~ test-master/SKILL.md
-    --- a/test-master/SKILL.md
-    +++ b/test-master/SKILL.md
-    @@ -71,14 +71,14 @@
+    @@ -11,7 +11,7 @@
+     ## When not to use it
      
-     ## Constraints
+     - To decide what a ticket should do: the ticket's section of the plan decides that.
+    -- To record an owner decision: `guard decide` and `guard decisions import` are attended only and never part of a ticket. A session that held a goal-mode marker in any worktree of the repository is refused both, from every worktree, also after the marker is gone.
+    +- To record an owner decision: `guard decide` and `guard decisions import` are attended only and never part of a ticket. `guard decide <id> <status> --spec <spec>` needs the spec (the flag, or an active marker that names it) and refuses an id the spec does not hold; the rollup and gate reference that `spec:review` reads has the rules. A session that held a goal-mode marker in any worktree of the repository is refused both, from every worktree, also after the marker is gone.
      
-    -**MUST DO**
-    +### MUST DO
-     - Test happy paths AND error/edge cases (e.g., empty input, null, boundary values)
-     - Mock external dependencies — never call real APIs or databases in unit tests
-     - Use meaningful `it('…')` descriptions that read as plain-English specifications
-     - Assert specific outcomes (`expect(result).toBe(90)`), not just truthiness
-     - Run tests in CI/CD; document and remediate coverage gaps
+     ## The marker gate
      
-    -**MUST NOT**
-    +### MUST NOT DO
-     - Skip error-path testing (e.g., don't test only the success branch of a try/catch)
-     - Use production data in tests — use fixtures or factories instead
-     - Create order-dependent tests — each test must be independently runnable
-    ~ websocket-engineer/SKILL.md
-    --- a/websocket-engineer/SKILL.md
-    +++ b/websocket-engineer/SKILL.md
-    @@ -18,12 +18,11 @@
+    @@ -63,21 +63,25 @@
      
-     ## Core Workflow
+     | Step | Command | Notes |
+     |------|---------|-------|
+    -| Start | `guard marker start <spec> <ticket> --mode goal\|attended` | Refuses a dirty tree, except the spec's `implementation-plan.md`. Resumes the same ticket; refuses another ticket's marker. A session that ran the ticket in goal mode cannot resume it as attended; the owner does that from another session |
+    -| RED | `guard run red [--type test\|stand-in\|refactor] -- <command>` | RED only when the command fails, no non-test file changed since the start SHA, the failure is not a collection or import error, and the command or its output names a changed test file (repo path, file name, or the name without its extension). When the output reports a failure and names none, RED is recorded with `test_link: unverified`, a note prints, and the summary line says the run was not tied to the test files by name. In a goal run that RED is refused. `stand-in` needs only a failure; `refactor` needs the full suite passing and freezes every test file |
+    +| Start | `guard marker start <spec> <ticket> --mode goal\|attended` | Refuses a dirty tree, except the spec's `implementation-plan.md`. Resumes the same ticket; refuses another ticket's marker. A session that ran the ticket in goal mode cannot resume it as attended; the owner does that from another session. A fresh start of a ticket that already has its commit is refused in goal mode, and from a session that ran it in goal mode; the owner reopens it from an attended session. A ticket whose commit was reverted starts again; the spec's `implementation-plan.md` and `assumptions.md` are left out of that check. A ticket id that already has a commit in this clone is refused whichever spec is named, and the owner starts it from an attended session |
+    +| RED | `guard run red [--type test\|stand-in\|refactor] -- <command>` | RED only when the command fails, no non-test file changed since the start SHA, the failure is not a collection or import error, and the command or its output names a changed test file (repo path, file name, or the name without its extension). When the output reports a failure and names none, RED is recorded with `test_link: unverified`, a note prints, and the summary line says the run was not tied to the test files by name. In a goal run that RED is refused. A `test` run is also refused when a failing test its output names (pytest `FAILED` lines, unittest `FAIL:` lines) sits in a file the ticket did not add or change; the message starts `RED is not valid:` and names the test. That check runs only for a plain runner command: an optional leading `cd <dir> &&` (a relative folder with no `..` part), then, after an optional bare `uv run` or `poetry run`, one call of `pytest`, `py.test`, `python -m pytest`, `python3 -m pytest`, `python3.<n> -m pytest`, `python -m unittest` or `python3 -m unittest`, and nothing after it. The arguments are paths, node ids or module names, and only these options: `-q`, `-v`, `-vv`, `-x`, `-s`, `-l`, `--lf`, `--ff`, `-ra`, `-rN`, `--no-header`, `--tb=<word>`, `--maxfail=<n>`, `-k <word>`, `-m <word>` and `-p <word>` for pytest, and `-v`, `-q`, `-f` and `-b` for unittest. Every other command is accepted without the check: `uv run` or `poetry run` with an option of its own, a wrapper such as `env`, `timeout`, `sh -c`, `make`, `tox`, `nox` or `npm`, a path to an interpreter, a leading `NAME=value`, any other option, `unittest discover`, a word with any character other than a letter, a digit or one of `_ . / : = , + - @` (so every shell character, a brace, a wildcard, a bracket and a tilde; the value of `-k`, `-m` or `-p` may also hold spaces), an empty word, a line break, and a leading `cd` while `CDPATH` is set, unless its folder starts with `./`. Output the guard cannot read is accepted the same way. A plain run with a failing test that maps to no single file under the folder the command ran in is accepted too, unless another failing test the guard did place sits in a file the ticket did not add or change. In each of these cases the record's `failed_tests` says `not checked` for the whole run, and the summary line says `failed tests: not checked`. `stand-in` needs only a failure; `refactor` needs the full suite passing and freezes every test file |
+     | GREEN | `guard run green -- <command>` | Records command, exit code, HEAD and log digest; refuses when a frozen test changed without an approved amendment |
+     | Block | `guard block <ticket> "<reason>" [--start <sha>] [--question "<text>"]` | On the marker's ticket: saves the patch and untracked files, restores the start SHA, writes the Blocked row, clears the marker. `--question` also appends a row to the plan's Open questions table (next number, the ticket, the question, `Asked by` the marker's mode or `attended` with no marker), so it lands in the same commit; refuses before changing anything when the plan has no Open questions table. Without a marker (a lost one): the same, from the start SHA of the ticket's last `marker_start` event or `--start`, logging `marker_clear` with `lost: true`. For a dependent with no evidence: writes only the row. Refuses when HEAD moved past the start SHA, and refuses `--start` while another ticket holds the marker |
+     | Re-run | `guard rerun` | Runs `verify` commands (else the last GREEN) on HEAD plus the uncommitted work in a temporary worktree. `--spec <name>` runs it for a spec-level recheck with no marker and records under `<name>-recheck` |
+     | RED replay | `guard red-replay` | Copies only the RED test files onto the start SHA and expects them to fail. Refactor tickets skip it |
+     | Tamper scan | `guard tamper-scan [--reason ID=TEXT ...]` | Flags deleted tests, added skips, changed snapshots, assertion-free tests. Exits 1 until each flag has a reason; goal mode ignores `--reason` |
+     | Docs affected | `guard docs-affected [--base <sha>] [--json]` | Lists docs under the docs root (`docsRoot`, default `docs`, the specs root excluded) that cite a symbol the diff touches as `` `path::symbol` `` or whose `sources:` globs match a file the diff adds, and the docs a changed doc names in its `related:` frontmatter, one hop. Each is `updated`, `checked` or `pending`. Default base: the ticket's start SHA |
+    -| Docs checked | `guard docs-checked <doc> --reason "<why it still holds>"` | Records that an affected doc needs no change, with the run mode. Allowed in goal mode, because it never stands alone: `spec:review` lists every waiver, and `guard gate` refuses until its docs reviewer rules on each one |
+    -| Docs waivers | `guard docs-waivers <spec> [--base <sha>]` | Writes `docs-waivers.md` in the spec's `review/` folder: the plan's waivers and every doc changed by three words or fewer, each for the docs reviewer to rule `holds` or `wrong` |
+    +| Docs checked | `guard docs-checked <doc> --reason "<why it still holds>"` | Records that an affected doc needs no change, with the run mode. The reason is stored on one line, with `)` written as `]` and a pipe as `/`, and a doc name with other characters is written with `%XX` escapes, so the plan's notes always read back whole. Allowed in goal mode, because it never stands alone: `spec:review` lists every waiver, and `guard gate` refuses until its docs reviewer rules on each one |
+    +| Docs waivers | `guard docs-waivers <spec> [--base <sha>]` | Writes `docs-waivers.md` in the spec's `review/` folder: the plan's waivers and every doc changed by three words or fewer, each for the docs reviewer to rule `holds` or `wrong`. Exits 1 and writes nothing when a ticket's notes hold a `docs:` part it cannot read to the end |
+     | Docs drift | `guard docs-drift [--json]` | Lists each doc whose code changed since its `verified:` commit (a cited symbol, or any file a `sources:` glob matches), in commits that didn't also update the doc, and each doc edited by a commit with no `Intake:` or `Ticket:` trailer |
+     | Docs check | `guard docs-check` | Exits 1 on a `related:` doc that is missing or doesn't link back, a citation whose file or symbol is gone, and a `verified:` that isn't a commit |
+    +| Plan check | `guard plan-check <spec> [--skills-dir <dir>]` | Exits 1 and names each ticket not yet Done, Already done or Blocked whose plan section is missing, lacks a `Skill:`, `Docs:`, `Depends on:`, `Type:`, `RED:` or `RED files:` line, a `Proved:` line when its type is `test`, or its acceptance criteria, names a RED file the guard's test patterns do not match, has a `Type:` that is not one of `test`, `test-gap`, `stand-in` and `refactor`, or names a skill this plugin does not have, and each ticket whose `Depends on:` line names a ticket that runs later, is not in the plan, forms a cycle or differs from the Execution Order table. It names a status that is not one of Pending, Done, Already done and Blocked and, when the Execution Order table has rows, a ticket that only one of the two tables has. It also refuses a goal prompt that lists a ticket the plan has as Done, Blocked or not at all, omits one that is not yet Done, Already done or Blocked, or marks a check as needing a ticket outside the plan, so it is true only before a run starts. Another plugin's skill only gets a warning. Writes nothing |
+    +| Timings | (no command) | Every recorded run carries `duration_s`. `guard rerun` prints each command's seconds and a total, and warns on stderr when the `verify` commands take longer than `guard.verifyWarnSeconds` (default 90); the warning never changes the exit code |
+    +| Launch command | `guard launch <spec> [--batch] [--batch-size N] [--claude BIN]` | Prints the shell command that starts a goal run, one flag per line and shell-quoted, with the flags `guard run-batches` passes. `--batch` prints the next-batch form and exits 1 when every ticket is Done or Blocked. It starts no session |
+    +| Test files | `guard test-files [--json] [--set <pattern> ...]` | Lists the tracked files the test patterns match, by folder with a count, and under the default patterns an `explicit:` line holding the defaults written as patterns. `--set`, once per pattern, first writes `guard.testPatterns` to the workflow config; it is refused while a ticket runs in goal mode |
+     | Summary | `guard summary [--accept-lost-marker]` | Prints the Completion Status notes line, with the docs updated or checked; exits 1 listing missing evidence, including an affected doc still pending. `--accept-lost-marker` is attended only |
+     | Finish | `guard marker clear` | Called by `ticket:complete` after the commit. From the session that ran the ticket in goal mode it is refused until a commit since the start carries `Ticket: <id>`; the owner clears a stale marker from another session or a terminal |
+    -| Owner decisions | `guard decisions export <spec>`, `guard decisions import <spec>` | Not a ticket step: `spec:review` and `spec:complete` call them. `export` overwrites the spec's `review/decisions.jsonl` with every local decision the gate reads for that spec, sorted by time. `import` is attended only. It refuses in goal mode and in a session that held a goal-mode marker in this clone, as `guard decide` does. Once a clone has run in goal mode, both also refuse a caller whose session id is unknown; outside Claude Code the owner names the session with `guard decide --session`. Each decision records where its session id came from (`session_source`). `import` appends each exported record the local log lacks, tagged `imported_from`, and prints them |
+    +| Owner decisions | `guard decisions export <spec>`, `guard decisions import <spec>` | Not a ticket step: `spec:review` and `spec:complete` call them. `export` overwrites the spec's `review/decisions.jsonl` with every local decision the gate reads for that spec, sorted by time. `import` is attended only. It refuses in goal mode and in a session that held a goal-mode marker in this clone, as `guard decide` does. Once a clone has run in goal mode, both also refuse a caller whose session id is unknown; outside Claude Code the owner names the session with `guard decide --session`. Each decision records where its session id came from (`session_source`). `import` appends each exported record the local log lacks, tagged `imported_from`, and prints them. Records travel whole, `kind`, `digest` and `round` included, so an imported decision is bound to the same content as the one recorded. A PR-feedback row is identified by its round and its ID, so a decision on an ID that several rounds hold is recorded with `guard decide <id> <status> --spec <spec> --round <n>` |
      
-    -1. **Analyze requirements** — Identify connection scale, message volume, latency needs
-    -2. **Design architecture** — Plan clustering, pub/sub, state management, failover
-    -3. **Implement** — Build WebSocket server with authentication, rooms, events
-    -4. **Validate locally** — Test connection handling, auth, and room behavior before scaling (e.g., `npx wscat -c ws://localhost:3000`); confirm auth rejection on missing/invalid tokens, room join/leave events, and message delivery
-    -5. **Scale** — Verify Redis connection and pub/sub round-trip before enabling the adapter; configure sticky sessions and confirm with test connections across multiple instances; set up load balancing
-    -6. **Monitor** — Track connections, latency, throughput, error rates; add alerts for connection-count spikes and error-rate thresholds
-    +1. **Analyze and design** — Identify connection scale, message volume, and latency needs; plan clustering, pub/sub, state management, and failover
-    +2. **Implement** — Build WebSocket server with authentication, rooms, events
-    +3. **Validate locally** — Test connection handling, auth, and room behavior before scaling (e.g., `npx wscat -c ws://localhost:3000`); confirm auth rejection on missing/invalid tokens, room join/leave events, and message delivery
-    +4. **Scale** — Verify Redis connection and pub/sub round-trip before enabling the adapter; configure sticky sessions and confirm with test connections across multiple instances; set up load balancing
-    +5. **Monitor** — Track connections, latency, throughput, error rates; add alerts for connection-count spikes and error-rate thresholds
+     Exit codes: 0 success, 1 refusal, 2 outside a git repo. Hooks always exit 0 and block through their output.
      
-     ## Reference Guide
+    ~ vue-expert-js/SKILL.md
+    --- a/vue-expert-js/SKILL.md
+    +++ b/vue-expert-js/SKILL.md
+    @@ -11,6 +11,8 @@
+       role: specialist
+       scope: implementation
+       output-format: code
+    +  upstream-docs: https://vuejs.org/guide/introduction.html
+    +  baseline: "Vue 3"
+       related-skills: vue-expert, javascript-pro
+     ---
      
-  已同步本地内容: 新增 0 / 更新 36 / 删除 0 -> /home/runner/work/opencode-skills-hub/opencode-skills-hub/Jeffallan-claude-skills
+    @@ -31,6 +33,7 @@
+     
+     | Topic | Reference | Load When |
+     |-------|-----------|-----------|
+    +| Official docs | https://vuejs.org/guide/introduction.html | An API or behaviour not covered here; read the docs for the version the project pins |
+     | JSDoc Typing | `references/jsdoc-typing.md` | JSDoc types, @typedef, @param, type hints |
+     | Composables | `references/composables-patterns.md` | custom composables, ref, reactive, lifecycle hooks |
+     | Components | `references/component-architecture.md` | props, emits, slots, provide/inject |
+    ~ wordpress-pro/SKILL.md
+    --- a/wordpress-pro/SKILL.md
+    +++ b/wordpress-pro/SKILL.md
+    @@ -12,7 +12,7 @@
+       scope: implementation
+       output-format: code
+       upstream-docs: https://developer.wordpress.org/
+    -  baseline: "WordPress 6.4, PHP 8.1"
+    +  baseline: "WordPress 6.4, PHP 8.3"
+       related-skills: php-pro, laravel-specialist, fullstack-guardian, security-reviewer
+     ---
+     
+    @@ -150,7 +150,7 @@
+     
+     ## Knowledge Reference
+     
+    -WordPress 6.4+, PHP 8.1+, Gutenberg, WooCommerce, ACF, REST API, WP-CLI, block development, theme customizer, widget API, shortcode API, transients, object caching, query optimization, security hardening, WPCS
+    +WordPress 6.4+, PHP 8.3+, Gutenberg, WooCommerce, ACF, REST API, WP-CLI, block development, theme customizer, widget API, shortcode API, transients, object caching, query optimization, security hardening, WPCS
+     
+     Maintained by [@jeffallan](https://github.com/jeffallan), Principal Consultant at [Synergetic Solutions](https://synergetic.solutions)
+     
+    ~ wordpress-pro/references/hooks-filters.md
+    --- a/wordpress-pro/references/hooks-filters.md
+    +++ b/wordpress-pro/references/hooks-filters.md
+    @@ -41,7 +41,7 @@
+         register_post_type('product', [...]);
+     }
+     
+    -// Using anonymous functions (PHP 8.1+)
+    +// Using anonymous functions (PHP 8.3+)
+     add_action('wp_footer', function(): void {
+         echo '<!-- Custom footer content -->';
+     }, 99);
+    @@ -800,7 +800,7 @@
+     - Pass relevant context to hooks (post ID, data arrays)
+     - Check `has_filter()`/`has_action()` before calling expensive operations
+     - Use appropriate priorities (don't default to 10 when order matters)
+    -- Type hint callback parameters and return values (PHP 8.1+)
+    +- Type hint callback parameters and return values (PHP 8.3+)
+     - Use namespaced functions or class methods as callbacks
+     
+     ### Do Not
+    ~ wordpress-pro/references/plugin-architecture.md
+    --- a/wordpress-pro/references/plugin-architecture.md
+    +++ b/wordpress-pro/references/plugin-architecture.md
+    @@ -89,7 +89,7 @@
+      * Description:       A brief description of what this plugin does.
+      * Version:           1.0.0
+      * Requires at least: 6.4
+    - * Requires PHP:      8.1
+    + * Requires PHP:      8.3
+      * Author:            Author Name
+      * Author URI:        https://example.com
+      * License:           GPL v2 or later
+    @@ -198,10 +198,10 @@
+          * Check system requirements
+          */
+         private static function check_requirements(): void {
+    -        if (version_compare(PHP_VERSION, '8.1', '<')) {
+    +        if (version_compare(PHP_VERSION, '8.3', '<')) {
+                 deactivate_plugins(PLUGIN_NAME_BASENAME);
+                 wp_die(
+    -                esc_html__('This plugin requires PHP 8.1 or higher.', 'plugin-name'),
+    +                esc_html__('This plugin requires PHP 8.3 or higher.', 'plugin-name'),
+                     'Plugin Activation Error',
+                     ['back_link' => true]
+                 );
+    ~ wordpress-pro/references/theme-development.md
+    --- a/wordpress-pro/references/theme-development.md
+    +++ b/wordpress-pro/references/theme-development.md
+    @@ -98,7 +98,7 @@
+     Version: 1.0.0
+     Requires at least: 6.4
+     Tested up to: 6.5
+    -Requires PHP: 8.1
+    +Requires PHP: 8.3
+     License: GNU General Public License v2 or later
+     License URI: https://www.gnu.org/licenses/gpl-2.0.html
+     Text Domain: theme-name
+    @@ -302,7 +302,7 @@
+     Version: 1.0.0
+     Requires at least: 6.4
+     Tested up to: 6.5
+    -Requires PHP: 8.1
+    +Requires PHP: 8.3
+     License: GNU General Public License v2 or later
+     License URI: https://www.gnu.org/licenses/gpl-2.0.html
+     Text Domain: theme-name-child
+  已同步本地内容: 新增 0 / 更新 25 / 删除 0 -> /home/runner/work/opencode-skills-hub/opencode-skills-hub/Jeffallan-claude-skills
 
 ============================================================
 [zhaoxuya520-reverse-skill] 开始更新 (https://github.com/zhaoxuya520/reverse-skill)

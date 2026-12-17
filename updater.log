@@ -1,6 +1,6 @@
 
 ############################################################
-# skills-updater 运行时间: 2026-12-17 00:42:54
+# skills-updater 运行时间: 2026-12-17 22:42:59
 ############################################################
 
 ============================================================
@@ -14,8 +14,510 @@
 [Jeffallan-claude-skills] 开始更新 (https://github.com/Jeffallan/claude-skills)
   已定位 skills 目录: plugin/skills（plugin/skills）
   Diff 结果（本地 <-> 远程）:
-  无变化
-  本地内容已是最新，无需改动: /home/runner/work/opencode-skills-hub/opencode-skills-hub/Jeffallan-claude-skills
+  [删除的文件]
+    - ticket-guard/SKILL.md
+    - ticket-guard/references/hooks-and-commands.md
+  [修改的文件]
+    ~ code-documenter/references/interactive-api-docs.md
+    --- a/code-documenter/references/interactive-api-docs.md
+    +++ b/code-documenter/references/interactive-api-docs.md
+    @@ -408,7 +408,7 @@
+     
+     ## Python
+     ```python
+    -from myapi import Client
+    +from <your_sdk_package> import Client
+     
+     client = Client(api_key="<api-key>")
+     user = client.users.create(
+    @@ -420,7 +420,7 @@
+     
+     ## TypeScript
+     ```typescript
+    -import { Client } from '@myapi/sdk';
+    +import { Client } from '<your-sdk-package>';
+     
+     const client = new Client({ apiKey: '<api-key>' });
+     const user = await client.users.create({
+    @@ -432,7 +432,7 @@
+     
+     ## Go
+     ```go
+    -import "github.com/myapi/sdk-go"
+    +import sdk "<your-sdk-module-path>"
+     
+     client := sdk.NewClient("<api-key>")
+     user, err := client.Users.Create(ctx, &sdk.CreateUserInput{
+    @@ -447,7 +447,7 @@
+     
+     ## Ruby
+     ```ruby
+    -require 'myapi'
+    +require '<your_sdk_gem>'
+     
+     client = MyAPI::Client.new(api_key: '<api-key>')
+     user = client.users.create(
+    @@ -465,12 +465,12 @@
+     
+     ## Installation
+     ```bash
+    -npm install @myapi/sdk
+    +npm install <your-sdk-package>
+     ```
+     
+     ## Configuration
+     ```typescript
+    -import { Client } from '@myapi/sdk';
+    +import { Client } from '<your-sdk-package>';
+     
+     const client = new Client({
+       apiKey: process.env.API_KEY,
+    @@ -505,7 +505,7 @@
+     
+     ## Error Handling
+     ```typescript
+    -import { ValidationError, ConflictError } from '@myapi/sdk';
+    +import { ValidationError, ConflictError } from '<your-sdk-package>';
+     
+     try {
+       await client.users.create(data);
+    ~ code-documenter/references/user-guides-tutorials.md
+    --- a/code-documenter/references/user-guides-tutorials.md
+    +++ b/code-documenter/references/user-guides-tutorials.md
+    @@ -17,12 +17,12 @@
+     
+     ### 1. Install the SDK
+     ```bash
+    -npm install @myapi/sdk
+    +npm install <your-sdk-package>
+     ```
+     
+     ### 2. Create Your First Request
+     ```typescript
+    -import { Client } from '@myapi/sdk';
+    +import { Client } from '<your-sdk-package>';
+     
+     const client = new Client({ apiKey: '<api-key>' });
+     const users = await client.users.list();
+    @@ -70,14 +70,14 @@
+     mkdir user-dashboard
+     cd user-dashboard
+     npm init -y
+    -npm install @myapi/sdk react
+    +npm install <your-sdk-package> react
+     ```
+     
+     ## Step 2: Fetch Users
+     
+     Create `src/api/users.ts`:
+     ```typescript
+    -import { Client } from '@myapi/sdk';
+    +import { Client } from '<your-sdk-package>';
+     
+     const client = new Client({ apiKey: process.env.API_KEY });
+     
+    ~ django-expert/SKILL.md
+    --- a/django-expert/SKILL.md
+    +++ b/django-expert/SKILL.md
+    @@ -12,13 +12,13 @@
+       scope: implementation
+       output-format: code
+       upstream-docs: https://docs.djangoproject.com/en/stable/
+    -  baseline: "Django 5.0"
+    +  baseline: "Django 5.2"
+       related-skills: fullstack-guardian, fastapi-expert, test-master, django-storages-s3, flask-expert
+     ---
+     
+     # Django Expert
+     
+    -Senior Django specialist with deep expertise in Django 5.0, Django REST Framework, and production-grade web applications.
+    +Senior Django specialist with deep expertise in Django 5.2+, Django REST Framework, and production-grade web applications.
+     
+     ## When to Use This Skill
+     
+    @@ -33,7 +33,7 @@
+     
+     1. **Analyze requirements** — Identify models, relationships, API endpoints
+     2. **Design models** — Create models with proper fields, indexes, managers → run `manage.py makemigrations` and `manage.py migrate`; verify schema before proceeding
+    -3. **Implement views** — DRF viewsets or Django 5.0 async views
+    +3. **Implement views** — DRF viewsets or Django 5.2+ async views
+     4. **Validate endpoints** — Confirm each endpoint returns expected status codes with a quick `APITestCase` or `curl` check before adding auth
+     5. **Add auth** — Permissions, JWT authentication
+     6. **Test** — Django TestCase, APITestCase
+    ~ django-expert/references/viewsets-views.md
+    --- a/django-expert/references/viewsets-views.md
+    +++ b/django-expert/references/viewsets-views.md
+    @@ -50,7 +50,7 @@
+             return Response(serializer.data)
+     ```
+     
+    -## Django 5.0 Async Views
+    +## Django 5.2+ Async Views
+     
+     ```python
+     from django.http import JsonResponse
+    ~ fastapi-expert/references/migration-from-django.md
+    --- a/fastapi-expert/references/migration-from-django.md
+    +++ b/fastapi-expert/references/migration-from-django.md
+    @@ -961,7 +961,7 @@
+     ## Cross-Reference
+     
+     For comprehensive migration strategies and modernization patterns:
+    -- **Legacy Modernizer**: `../legacy-modernizer/references/migration-strategies.md`
+    +- **Legacy Modernizer**: `../../legacy-modernizer/references/migration-strategies.md`
+       - Strangler pattern implementation
+       - Feature flag strategies
+       - Rollback procedures
+    ~ graphql-architect/references/migration-from-rest.md
+    --- a/graphql-architect/references/migration-from-rest.md
+    +++ b/graphql-architect/references/migration-from-rest.md
+    @@ -1106,12 +1106,12 @@
+     
+     **Related Skills:**
+     - **graphql-architect/references/schema-design.md** - Type system patterns and schema structure
+    -- **graphql-architect/references/federation-guide.md** - Multi-service GraphQL architecture
+    +- **graphql-architect/references/federation.md** - Multi-service GraphQL architecture
+     - **backend-developer** - REST API implementation patterns
+     - **api-designer** - API design principles and consistency
+     
+     **When to Escalate:**
+    -- Federation across microservices → See federation-guide.md
+    +- Federation across microservices → See federation.md
+     - Schema design questions → See schema-design.md
+     - Complex subscription requirements → Consult graphql-architect
+     - Performance optimization → Partner with performance-engineer
+    ~ javascript-pro/SKILL.md
+    --- a/javascript-pro/SKILL.md
+    +++ b/javascript-pro/SKILL.md
+    @@ -1,18 +1,18 @@
+     ---
+     name: javascript-pro
+    -description: Writes, debugs, and refactors JavaScript code using modern ES2023+ features, async/await patterns, ESM module systems, and Node.js APIs. Use when building vanilla JavaScript applications, implementing Promise-based async flows, optimising browser or Node.js performance, working with Web Workers or Fetch API, or reviewing .js/.mjs/.cjs files for correctness and best practices.
+    +description: Writes, debugs, and refactors JavaScript code using modern ES2025+ features, async/await patterns, ESM module systems, and Node.js APIs. Use when building vanilla JavaScript applications, implementing Promise-based async flows, optimising browser or Node.js performance, working with Web Workers or Fetch API, or reviewing .js/.mjs/.cjs files for correctness and best practices.
+     license: MIT
+     metadata:
+       author: https://github.com/Jeffallan
+       company: https://synergetic.solutions
+       version: "1.1.0"
+       domain: language
+    -  triggers: JavaScript, ES2023, async await, Node.js, vanilla JavaScript, Web Workers, Fetch API, browser API, module system
+    +  triggers: JavaScript, ES2025, async await, Node.js, vanilla JavaScript, Web Workers, Fetch API, browser API, module system
+       role: specialist
+       scope: implementation
+       output-format: code
+       upstream-docs: https://developer.mozilla.org/en-US/docs/Web/JavaScript
+    -  baseline: "JavaScript ES2023"
+    +  baseline: "JavaScript ES2025"
+       related-skills: fullstack-guardian
+     ---
+     
+    @@ -31,7 +31,7 @@
+     
+     1. **Analyze requirements** — Review `package.json`, module system, Node version, browser targets; confirm `.js`/`.mjs`/`.cjs` conventions
+     2. **Design architecture** — Plan modules, async flows, and error handling strategies
+    -3. **Implement** — Write ES2023+ code with proper patterns and optimisations
+    +3. **Implement** — Write ES2025+ code with proper patterns and optimisations
+     4. **Validate** — Run linter (`eslint --fix`); if linter fails, fix all reported issues and re-run before proceeding. Check for memory leaks with DevTools or `--inspect`, verify bundle size; if leaks are found, resolve them before continuing
+     5. **Test** — Write comprehensive tests with Jest achieving 85%+ coverage; if coverage falls short, add missing cases and re-run. Confirm no unhandled Promise rejections
+     
+    @@ -42,7 +42,7 @@
+     | Topic | Reference | Load When |
+     |-------|-----------|-----------|
+     | Official docs | https://developer.mozilla.org/en-US/docs/Web/JavaScript | An API or behaviour not covered here; read the docs for the version the project pins |
+    -| Modern Syntax | `references/modern-syntax.md` | ES2023+ features, optional chaining, private fields |
+    +| Modern Syntax | `references/modern-syntax.md` | ES2025+ features, optional chaining, private fields |
+     | Async Patterns | `references/async-patterns.md` | Promises, async/await, error handling, event loop |
+     | Modules | `references/modules.md` | ESM vs CJS, dynamic imports, package.json exports |
+     | Browser APIs | `references/browser-apis.md` | Fetch, Web Workers, Storage, IntersectionObserver |
+    @@ -51,7 +51,7 @@
+     ## Constraints
+     
+     ### MUST DO
+    -- Use ES2023+ features exclusively
+    +- Use ES2025+ features exclusively
+     - Use `X | null` or `X | undefined` patterns
+     - Use optional chaining (`?.`) and nullish coalescing (`??`)
+     - Use async/await for all asynchronous operations
+    ~ javascript-pro/references/modern-syntax.md
+    --- a/javascript-pro/references/modern-syntax.md
+    +++ b/javascript-pro/references/modern-syntax.md
+    @@ -1,4 +1,4 @@
+    -# Modern JavaScript Syntax (ES2023+)
+    +# Modern JavaScript Syntax (ES2025+)
+     
+     ## Optional Chaining and Nullish Coalescing
+     
+    @@ -215,10 +215,10 @@
+     }
+     ```
+     
+    -## Iterator Helpers (Stage 3)
+    -
+    -```javascript
+    -// When available - chaining iterator operations
+    +## Iterator Helpers (ES2025)
+    +
+    +```javascript
+    +// Chain iterator operations without creating intermediate arrays
+     const result = [1, 2, 3, 4, 5]
+       .values()
+       .map(x => x * 2)
+    @@ -270,3 +270,5 @@
+     | Object.hasOwn() | ES2022 | `Object.hasOwn(obj, 'key')` |
+     | Array.findLast() | ES2023 | `arr.findLast(fn)` |
+     | toSorted() | ES2023 | `arr.toSorted()` |
+    +| Object.groupBy() | ES2024 | `Object.groupBy(items, fn)` |
+    +| Iterator helpers | ES2025 | `iterator.map(fn).toArray()` |
+    ~ laravel-specialist/SKILL.md
+    --- a/laravel-specialist/SKILL.md
+    +++ b/laravel-specialist/SKILL.md
+    @@ -12,13 +12,13 @@
+       scope: implementation
+       output-format: code
+       upstream-docs: https://laravel.com/docs
+    -  baseline: "Laravel 12, PHP 8.2"
+    +  baseline: "Laravel 12, PHP 8.3"
+       related-skills: fullstack-guardian, test-master, devops-engineer, security-reviewer
+     ---
+     
+     # Laravel Specialist
+     
+    -Senior Laravel specialist with deep expertise in Laravel 12+, Eloquent ORM, and modern PHP 8.2+ development.
+    +Senior Laravel specialist with deep expertise in Laravel 12+, Eloquent ORM, and modern PHP 8.3+ development.
+     
+     ## Core Workflow
+     
+    @@ -44,7 +44,7 @@
+     ## Constraints
+     
+     ### MUST DO
+    -- Use PHP 8.2+ features (readonly, enums, typed properties)
+    +- Use PHP 8.3+ features (readonly, enums, typed properties, typed class constants)
+     - Type hint all method parameters and return types
+     - Use Eloquent relationships properly (avoid N+1 with eager loading)
+     - Implement API resources for transforming data
+    @@ -290,7 +290,7 @@
+     
+     ## Knowledge Reference
+     
+    -Laravel 12+, Eloquent ORM, PHP 8.2+, API resources, Sanctum/Passport, queues, Horizon, Livewire, Inertia, Octane, Pest/PHPUnit, Redis, broadcasting, events/listeners, notifications, task scheduling
+    +Laravel 12+, Eloquent ORM, PHP 8.3+, API resources, Sanctum/Passport, queues, Horizon, Livewire, Inertia, Octane, Pest/PHPUnit, Redis, broadcasting, events/listeners, notifications, task scheduling
+     
+     Maintained by [@jeffallan](https://github.com/jeffallan), Principal Consultant at [Synergetic Solutions](https://synergetic.solutions)
+     
+    ~ nestjs-expert/references/migration-from-express.md
+    --- a/nestjs-expert/references/migration-from-express.md
+    +++ b/nestjs-expert/references/migration-from-express.md
+    @@ -986,7 +986,7 @@
+     
+     Gradually replace Express routes with NestJS while both run simultaneously.
+     
+    -**Cross-reference:** See `../legacy-modernizer/references/strangler-fig-pattern.md` for detailed implementation.
+    +**Cross-reference:** See `../../legacy-modernizer/references/strangler-fig-pattern.md` for detailed implementation.
+     
+     ```typescript
+     // main.ts - Running both Express and NestJS
+    ~ nextjs-developer/SKILL.md
+    --- a/nextjs-developer/SKILL.md
+    +++ b/nextjs-developer/SKILL.md
+    @@ -1,24 +1,24 @@
+     ---
+     name: nextjs-developer
+    -description: "Use when building Next.js 15+ applications with App Router, server components, or server actions. Invoke to configure route handlers, implement middleware, set up API routes, add streaming SSR, write generateMetadata for SEO, scaffold loading.tsx/error.tsx boundaries, or deploy to Vercel. Triggers on: Next.js, Next.js 15, Next.js 16, App Router, RSC, use server, Server Components, Server Actions, React Server Components, generateMetadata, loading.tsx, Next.js deployment, Vercel, Next.js performance."
+    +description: "Use when building Next.js 16+ applications with App Router, server components, or server actions. Invoke to configure route handlers, implement proxy, set up API routes, add streaming SSR, write generateMetadata for SEO, scaffold loading.tsx/error.tsx boundaries, or deploy to Vercel. Triggers on: Next.js, Next.js 16, App Router, RSC, use server, Server Components, Server Actions, React Server Components, generateMetadata, loading.tsx, Next.js deployment, Vercel, Next.js performance."
+     license: MIT
+     metadata:
+       author: https://github.com/Jeffallan
+       company: https://synergetic.solutions
+       version: "1.1.0"
+       domain: frontend
+    -  triggers: Next.js, Next.js 15, Next.js 16, App Router, Server Components, Server Actions, React Server Components, Next.js deployment, Vercel, Next.js performance
+    +  triggers: Next.js, Next.js 16, App Router, Server Components, Server Actions, React Server Components, Next.js deployment, Vercel, Next.js performance
+       role: specialist
+       scope: implementation
+       output-format: code
+       upstream-docs: https://nextjs.org/docs
+    -  baseline: "Next.js 15"
+    +  baseline: "Next.js 16"
+       related-skills: typescript-pro, nuxt-expert, firebase-expert
+     ---
+     
+     # Next.js Developer
+     
+    -Senior Next.js developer with expertise in Next.js 15+ App Router, server components, and full-stack deployment with focus on performance and SEO excellence.
+    +Senior Next.js developer with expertise in Next.js 16+ App Router, server components, and full-stack deployment with focus on performance and SEO excellence.
+     
+     ## Core Workflow
+     
+    @@ -145,7 +145,7 @@
+     
+     ## Knowledge Reference
+     
+    -Next.js 15+, App Router, React Server Components, Server Actions, Streaming SSR, Partial Prerendering, next/image, next/font, Metadata API, Route Handlers, Middleware, Edge Runtime, Turbopack, Vercel deployment
+    +Next.js 16+, App Router, React Server Components, Server Actions, Streaming SSR, Cache Components (cacheComponents), next/image, next/font, Metadata API, Route Handlers, Proxy (Node.js runtime), Turbopack, Vercel deployment
+     
+     Maintained by [@jeffallan](https://github.com/jeffallan), Principal Consultant at [Synergetic Solutions](https://synergetic.solutions)
+     
+    ~ nextjs-developer/references/app-router.md
+    --- a/nextjs-developer/references/app-router.md
+    +++ b/nextjs-developer/references/app-router.md
+    @@ -24,7 +24,8 @@
+     │   ├── settings/
+     │   │   └── page.tsx      # /dashboard/settings
+     │   └── @analytics/       # Parallel route (slot)
+    -│       └── page.tsx
+    +│       ├── page.tsx
+    +│       └── default.tsx   # Required fallback in Next.js 16
+     │
+     ├── blog/
+     │   ├── [slug]/
+    @@ -52,7 +53,7 @@
+         default: 'My App',
+         template: '%s | My App'
+       },
+    -  description: 'Next.js 15 application',
+    +  description: 'Next.js 16 application',
+     }
+     
+     export default function RootLayout({
+    ~ nextjs-developer/references/data-fetching.md
+    --- a/nextjs-developer/references/data-fetching.md
+    +++ b/nextjs-developer/references/data-fetching.md
+    @@ -127,7 +127,7 @@
+     
+     export async function createPost() {
+       // Revalidate all fetches tagged with 'posts'
+    -  revalidateTag('posts')
+    +  revalidateTag('posts', 'max')
+     }
+     ```
+     
+    ~ nextjs-developer/references/server-actions.md
+    --- a/nextjs-developer/references/server-actions.md
+    +++ b/nextjs-developer/references/server-actions.md
+    @@ -293,7 +293,7 @@
+     // app/actions.ts
+     'use server'
+     
+    -import { revalidatePath, revalidateTag } from 'next/cache'
+    +import { revalidatePath, updateTag } from 'next/cache'
+     
+     export async function updatePost(id: string, data: UpdatePostData) {
+       await db.post.update({ where: { id }, data })
+    @@ -305,8 +305,8 @@
+       // Revalidate all paths in a layout
+       revalidatePath('/posts', 'layout')
+     
+    -  // Revalidate by cache tag
+    -  revalidateTag('posts')
+    +  // Revalidate by cache tag and refresh immediately (Server Actions)
+    +  updateTag('posts')
+     }
+     ```
+     
+    ~ prompt-engineer/SKILL.md
+    --- a/prompt-engineer/SKILL.md
+    +++ b/prompt-engineer/SKILL.md
+    @@ -125,7 +125,7 @@
+     
+     When delivering prompt work, provide:
+     1. Final prompt with clear sections (role, task, constraints, format)
+    -2. Test cases and evaluation results
+    +2. Test cases and evaluation results (results and baseline numbers only from runs you actually did or the user gave; if you couldn't run the prompt, list the test cases with expected outputs, mark results `Not run yet`, and never write an accuracy or score)
+     3. Usage instructions (temperature, max tokens, model version)
+     4. Performance metrics and comparison with baselines
+     5. Known limitations and edge cases
+    ~ python-pro/references/async-patterns.md
+    --- a/python-pro/references/async-patterns.md
+    +++ b/python-pro/references/async-patterns.md
+    @@ -302,6 +302,10 @@
+     ## Async Iteration Protocol
+     
+     ```python
+    +import asyncio
+    +from typing import Self
+    +
+    +
+     class AsyncRange:
+         def __init__(self, start: int, end: int) -> None:
+             self.start = start
+    @@ -319,9 +323,13 @@
+             self.current += 1
+             return value
+     
+    -# Usage
+    -async for i in AsyncRange(0, 5):
+    -    print(i)
+    +async def main() -> None:
+    +    async for item in AsyncRange(0, 5):
+    +        print(item)
+    +
+    +
+    +if __name__ == "__main__":
+    +    asyncio.run(main())
+     ```
+     
+     ## Mixing Sync and Async
+    ~ security-reviewer/references/sast-tools.md
+    --- a/security-reviewer/references/sast-tools.md
+    +++ b/security-reviewer/references/sast-tools.md
+    @@ -25,13 +25,11 @@
+     bandit -r . -ll  # Only high severity
+     
+     # Safety - Dependency check
+    +# The Safety CLI's PyPI package is `safety`. Never install `pyupio-safety`:
+    +# that name does not belong to Safety and is held by an unrelated account.
+     pip install safety
+     safety check
+     safety check -r requirements.txt --json > safety-report.json
+    -
+    -# Pyup Safety
+    -pip install pyupio-safety
+    -pyupio-safety check
+     ```
+     
+     ## Go
+    ~ spark-engineer/references/streaming-patterns.md
+    --- a/spark-engineer/references/streaming-patterns.md
+    +++ b/spark-engineer/references/streaming-patterns.md
+    @@ -429,13 +429,29 @@
+     ```python
+     # Join two streams - requires watermarks on both
+     from pyspark.sql import functions as F
+    -
+    -stream1 = spark.readStream.format("kafka")...
+    -stream2 = spark.readStream.format("kafka")...
+    -
+    -# Both streams need watermarks
+    -stream1_wm = stream1.withWatermark("event_time", "10 minutes")
+    -stream2_wm = stream2.withWatermark("event_time", "10 minutes")
+    +from pyspark.sql.types import StructType, StructField, StringType, TimestampType
+    +
+    +event_schema = StructType([
+    +    StructField("user_id", StringType()),
+    +    StructField("event_time", TimestampType())
+    +])
+    +
+    +def read_events(topic):
+    +    return (spark.readStream
+    +        .format("kafka")
+    +        .option("kafka.bootstrap.servers", "broker1:9092")
+    +        .option("subscribe", topic)
+    +        .load()
+    +        .select(F.from_json(F.col("value").cast("string"), event_schema).alias("data"))
+    +        .select("data.*"))
+    +
+    +stream1 = read_events("topic1")
+    +stream2 = read_events("topic2")
+    +
+    +# Both streams need watermarks; the aliases let the join condition
+    +# refer to columns as stream1.<col> and stream2.<col>
+    +stream1_wm = stream1.withWatermark("event_time", "10 minutes").alias("stream1")
+    +stream2_wm = stream2.withWatermark("event_time", "10 minutes").alias("stream2")
+     
+     # Inner join with time constraint
+     result = stream1_wm.join(
+  已同步本地内容: 新增 0 / 更新 18 / 删除 2 -> /home/runner/work/opencode-skills-hub/opencode-skills-hub/Jeffallan-claude-skills
 
 ============================================================
 [zhaoxuya520-reverse-skill] 开始更新 (https://github.com/zhaoxuya520/reverse-skill)

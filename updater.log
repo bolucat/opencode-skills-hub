@@ -1,6 +1,6 @@
 
 ############################################################
-# skills-updater 运行时间: 2026-12-17 22:42:59
+# skills-updater 运行时间: 2026-12-18 22:29:54
 ############################################################
 
 ============================================================
@@ -14,510 +14,398 @@
 [Jeffallan-claude-skills] 开始更新 (https://github.com/Jeffallan/claude-skills)
   已定位 skills 目录: plugin/skills（plugin/skills）
   Diff 结果（本地 <-> 远程）:
-  [删除的文件]
-    - ticket-guard/SKILL.md
-    - ticket-guard/references/hooks-and-commands.md
   [修改的文件]
-    ~ code-documenter/references/interactive-api-docs.md
-    --- a/code-documenter/references/interactive-api-docs.md
-    +++ b/code-documenter/references/interactive-api-docs.md
-    @@ -408,7 +408,7 @@
-     
-     ## Python
-     ```python
-    -from myapi import Client
-    +from <your_sdk_package> import Client
-     
-     client = Client(api_key="<api-key>")
-     user = client.users.create(
-    @@ -420,7 +420,7 @@
-     
-     ## TypeScript
-     ```typescript
-    -import { Client } from '@myapi/sdk';
-    +import { Client } from '<your-sdk-package>';
-     
-     const client = new Client({ apiKey: '<api-key>' });
-     const user = await client.users.create({
-    @@ -432,7 +432,7 @@
-     
-     ## Go
-     ```go
-    -import "github.com/myapi/sdk-go"
-    +import sdk "<your-sdk-module-path>"
-     
-     client := sdk.NewClient("<api-key>")
-     user, err := client.Users.Create(ctx, &sdk.CreateUserInput{
-    @@ -447,7 +447,7 @@
-     
-     ## Ruby
-     ```ruby
-    -require 'myapi'
-    +require '<your_sdk_gem>'
-     
-     client = MyAPI::Client.new(api_key: '<api-key>')
-     user = client.users.create(
-    @@ -465,12 +465,12 @@
-     
-     ## Installation
-     ```bash
-    -npm install @myapi/sdk
-    +npm install <your-sdk-package>
-     ```
-     
-     ## Configuration
-     ```typescript
-    -import { Client } from '@myapi/sdk';
-    +import { Client } from '<your-sdk-package>';
-     
-     const client = new Client({
-       apiKey: process.env.API_KEY,
-    @@ -505,7 +505,7 @@
-     
-     ## Error Handling
-     ```typescript
-    -import { ValidationError, ConflictError } from '@myapi/sdk';
-    +import { ValidationError, ConflictError } from '<your-sdk-package>';
-     
-     try {
-       await client.users.create(data);
-    ~ code-documenter/references/user-guides-tutorials.md
-    --- a/code-documenter/references/user-guides-tutorials.md
-    +++ b/code-documenter/references/user-guides-tutorials.md
-    @@ -17,12 +17,12 @@
-     
-     ### 1. Install the SDK
-     ```bash
-    -npm install @myapi/sdk
-    +npm install <your-sdk-package>
-     ```
-     
-     ### 2. Create Your First Request
-     ```typescript
-    -import { Client } from '@myapi/sdk';
-    +import { Client } from '<your-sdk-package>';
-     
-     const client = new Client({ apiKey: '<api-key>' });
-     const users = await client.users.list();
-    @@ -70,14 +70,14 @@
-     mkdir user-dashboard
-     cd user-dashboard
-     npm init -y
-    -npm install @myapi/sdk react
-    +npm install <your-sdk-package> react
-     ```
-     
-     ## Step 2: Fetch Users
-     
-     Create `src/api/users.ts`:
-     ```typescript
-    -import { Client } from '@myapi/sdk';
-    +import { Client } from '<your-sdk-package>';
-     
-     const client = new Client({ apiKey: process.env.API_KEY });
-     
-    ~ django-expert/SKILL.md
-    --- a/django-expert/SKILL.md
-    +++ b/django-expert/SKILL.md
-    @@ -12,13 +12,13 @@
-       scope: implementation
-       output-format: code
-       upstream-docs: https://docs.djangoproject.com/en/stable/
-    -  baseline: "Django 5.0"
-    +  baseline: "Django 5.2"
-       related-skills: fullstack-guardian, fastapi-expert, test-master, django-storages-s3, flask-expert
-     ---
-     
-     # Django Expert
-     
-    -Senior Django specialist with deep expertise in Django 5.0, Django REST Framework, and production-grade web applications.
-    +Senior Django specialist with deep expertise in Django 5.2+, Django REST Framework, and production-grade web applications.
-     
-     ## When to Use This Skill
-     
-    @@ -33,7 +33,7 @@
-     
-     1. **Analyze requirements** — Identify models, relationships, API endpoints
-     2. **Design models** — Create models with proper fields, indexes, managers → run `manage.py makemigrations` and `manage.py migrate`; verify schema before proceeding
-    -3. **Implement views** — DRF viewsets or Django 5.0 async views
-    +3. **Implement views** — DRF viewsets or Django 5.2+ async views
-     4. **Validate endpoints** — Confirm each endpoint returns expected status codes with a quick `APITestCase` or `curl` check before adding auth
-     5. **Add auth** — Permissions, JWT authentication
-     6. **Test** — Django TestCase, APITestCase
-    ~ django-expert/references/viewsets-views.md
-    --- a/django-expert/references/viewsets-views.md
-    +++ b/django-expert/references/viewsets-views.md
-    @@ -50,7 +50,7 @@
-             return Response(serializer.data)
-     ```
-     
-    -## Django 5.0 Async Views
-    +## Django 5.2+ Async Views
+    ~ chaos-engineer/references/infrastructure-chaos.md
+    --- a/chaos-engineer/references/infrastructure-chaos.md
+    +++ b/chaos-engineer/references/infrastructure-chaos.md
+    @@ -281,7 +281,7 @@
+     ## Certificate Expiry Simulation
      
      ```python
-     from django.http import JsonResponse
+    -from datetime import datetime, timedelta
+    +from datetime import datetime, timedelta, timezone
+     from cryptography import x509
+     from cryptography.x509.oid import NameOID
+     from cryptography.hazmat.primitives import hashes, serialization
+    @@ -302,8 +302,8 @@
+         )
+     
+         # Certificate valid from 365 days ago to `expired_days_ago` ago
+    -    not_valid_before = datetime.utcnow() - timedelta(days=365)
+    -    not_valid_after = datetime.utcnow() - timedelta(days=expired_days_ago)
+    +    not_valid_before = datetime.now(timezone.utc) - timedelta(days=365)
+    +    not_valid_after = datetime.now(timezone.utc) - timedelta(days=expired_days_ago)
+     
+         subject = issuer = x509.Name([
+             x509.NameAttribute(NameOID.COMMON_NAME, common_name)
+    ~ django-storages-s3/references/custom-backends.md
+    --- a/django-storages-s3/references/custom-backends.md
+    +++ b/django-storages-s3/references/custom-backends.md
+    @@ -120,7 +120,7 @@
+     
+     | Situation | Use |
+     |-----------|-----|
+    -| Django 5.2+, backend is a fixed config | Option A (`STORAGES` dict) |
+    +| Django 4.2+ (including 5.2 LTS and 6.0), backend is a fixed config | Option A (`STORAGES` dict) |
+     | Django < 4.2 | Option B (manual helper) |
+     | Backend chosen dynamically at runtime | Option B |
+     
     ~ fastapi-expert/references/migration-from-django.md
     --- a/fastapi-expert/references/migration-from-django.md
     +++ b/fastapi-expert/references/migration-from-django.md
-    @@ -961,7 +961,7 @@
-     ## Cross-Reference
+    @@ -405,8 +405,8 @@
+     ```python
+     # SQLAlchemy 2.0 models
+     from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+    -from sqlalchemy import String, Text, Boolean, ForeignKey, Index
+    -from datetime import datetime
+    +from sqlalchemy import String, Text, Boolean, ForeignKey, Index, DateTime
+    +from datetime import datetime, timezone
+     from typing import List
      
-     For comprehensive migration strategies and modernization patterns:
-    -- **Legacy Modernizer**: `../legacy-modernizer/references/migration-strategies.md`
-    +- **Legacy Modernizer**: `../../legacy-modernizer/references/migration-strategies.md`
-       - Strangler pattern implementation
-       - Feature flag strategies
-       - Rollback procedures
-    ~ graphql-architect/references/migration-from-rest.md
-    --- a/graphql-architect/references/migration-from-rest.md
-    +++ b/graphql-architect/references/migration-from-rest.md
-    @@ -1106,12 +1106,12 @@
+     class Base(DeclarativeBase):
+    @@ -421,7 +421,9 @@
+         # Columns with type hints
+         username: Mapped[str] = mapped_column(String(50), unique=True, index=True)
+         email: Mapped[str] = mapped_column(String(255), unique=True)
+    -    created_at: Mapped[datetime] = mapped_column(default=datetime.utcnow)
+    +    created_at: Mapped[datetime] = mapped_column(
+    +        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
+    +    )
      
-     **Related Skills:**
-     - **graphql-architect/references/schema-design.md** - Type system patterns and schema structure
-    -- **graphql-architect/references/federation-guide.md** - Multi-service GraphQL architecture
-    +- **graphql-architect/references/federation.md** - Multi-service GraphQL architecture
-     - **backend-developer** - REST API implementation patterns
-     - **api-designer** - API design principles and consistency
+         # Relationships (analogous to related_name)
+         posts: Mapped[List["Post"]] = relationship(back_populates="author")
+    @@ -437,7 +439,9 @@
+         title: Mapped[str] = mapped_column(String(200))
+         content: Mapped[str] = mapped_column(Text)
+         author_id: Mapped[int] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'))
+    -    created_at: Mapped[datetime] = mapped_column(default=datetime.utcnow)
+    +    created_at: Mapped[datetime] = mapped_column(
+    +        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
+    +    )
+         published: Mapped[bool] = mapped_column(Boolean, default=False)
      
-     **When to Escalate:**
-    -- Federation across microservices → See federation-guide.md
-    +- Federation across microservices → See federation.md
-     - Schema design questions → See schema-design.md
-     - Complex subscription requirements → Consult graphql-architect
-     - Performance optimization → Partner with performance-engineer
-    ~ javascript-pro/SKILL.md
-    --- a/javascript-pro/SKILL.md
-    +++ b/javascript-pro/SKILL.md
-    @@ -1,18 +1,18 @@
-     ---
-     name: javascript-pro
-    -description: Writes, debugs, and refactors JavaScript code using modern ES2023+ features, async/await patterns, ESM module systems, and Node.js APIs. Use when building vanilla JavaScript applications, implementing Promise-based async flows, optimising browser or Node.js performance, working with Web Workers or Fetch API, or reviewing .js/.mjs/.cjs files for correctness and best practices.
-    +description: Writes, debugs, and refactors JavaScript code using modern ES2025+ features, async/await patterns, ESM module systems, and Node.js APIs. Use when building vanilla JavaScript applications, implementing Promise-based async flows, optimising browser or Node.js performance, working with Web Workers or Fetch API, or reviewing .js/.mjs/.cjs files for correctness and best practices.
-     license: MIT
-     metadata:
-       author: https://github.com/Jeffallan
-       company: https://synergetic.solutions
-       version: "1.1.0"
-       domain: language
-    -  triggers: JavaScript, ES2023, async await, Node.js, vanilla JavaScript, Web Workers, Fetch API, browser API, module system
-    +  triggers: JavaScript, ES2025, async await, Node.js, vanilla JavaScript, Web Workers, Fetch API, browser API, module system
-       role: specialist
-       scope: implementation
-       output-format: code
-       upstream-docs: https://developer.mozilla.org/en-US/docs/Web/JavaScript
-    -  baseline: "JavaScript ES2023"
-    +  baseline: "JavaScript ES2025"
-       related-skills: fullstack-guardian
-     ---
+         # Relationship
+    @@ -564,7 +568,7 @@
+     from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
+     from jose import JWTError, jwt
+     from passlib.context import CryptContext
+    -from datetime import datetime, timedelta
+    +from datetime import datetime, timedelta, timezone
+     from pydantic import BaseModel
+     from typing import Annotated
      
-    @@ -31,7 +31,7 @@
+    @@ -597,9 +601,9 @@
+     def create_access_token(data: dict, expires_delta: timedelta | None = None):
+         to_encode = data.copy()
+         if expires_delta:
+    -        expire = datetime.utcnow() + expires_delta
+    +        expire = datetime.now(timezone.utc) + expires_delta
+         else:
+    -        expire = datetime.utcnow() + timedelta(minutes=15)
+    +        expire = datetime.now(timezone.utc) + timedelta(minutes=15)
+         to_encode.update({"exp": expire})
+         encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+         return encoded_jwt
+    @@ -939,7 +943,7 @@
+     # Auto-commit not configured
+     @router.post("/users")
+     async def create_user(user: UserCreate, db: AsyncSession):
+    -    db_user = User(**user.dict())
+    +    db_user = User(**user.model_dump())
+         db.add(db_user)
+         # Missing commit - changes lost
+         return db_user
+    ~ fine-tuning-expert/references/hyperparameter-tuning.md
+    --- a/fine-tuning-expert/references/hyperparameter-tuning.md
+    +++ b/fine-tuning-expert/references/hyperparameter-tuning.md
+    @@ -55,7 +55,7 @@
+             model=model,
+             args=training_args,
+             train_dataset=train_dataset,
+    -        tokenizer=tokenizer
+    +        processing_class=tokenizer
+         )
      
-     1. **Analyze requirements** — Review `package.json`, module system, Node version, browser targets; confirm `.js`/`.mjs`/`.cjs` conventions
-     2. **Design architecture** — Plan modules, async flows, and error handling strategies
-    -3. **Implement** — Write ES2023+ code with proper patterns and optimisations
-    +3. **Implement** — Write ES2025+ code with proper patterns and optimisations
-     4. **Validate** — Run linter (`eslint --fix`); if linter fails, fix all reported issues and re-run before proceeding. Check for memory leaks with DevTools or `--inspect`, verify bundle size; if leaks are found, resolve them before continuing
-     5. **Test** — Write comprehensive tests with Jest achieving 85%+ coverage; if coverage falls short, add missing cases and re-run. Confirm no unhandled Promise rejections
+         # Custom LR schedule that increases exponentially
+    @@ -430,7 +430,7 @@
+                     "per_device_train_batch_size", [2, 4, 8]
+                 ),
+                 "num_train_epochs": trial.suggest_int("num_train_epochs", 1, 5),
+    -            "warmup_ratio": trial.suggest_float("warmup_ratio", 0.0, 0.1),
+    +            "warmup_steps": trial.suggest_float("warmup_steps", 0.0, 0.1),
+                 "weight_decay": trial.suggest_float("weight_decay", 0.0, 0.1),
+                 "lr_scheduler_type": trial.suggest_categorical(
+                     "lr_scheduler_type", ["cosine", "linear", "constant_with_warmup"]
+    @@ -449,7 +449,7 @@
+             args=training_args,
+             train_dataset=train_dataset,
+             eval_dataset=eval_dataset,
+    -        tokenizer=tokenizer
+    +        processing_class=tokenizer
+         )
      
-    @@ -42,7 +42,7 @@
-     | Topic | Reference | Load When |
-     |-------|-----------|-----------|
-     | Official docs | https://developer.mozilla.org/en-US/docs/Web/JavaScript | An API or behaviour not covered here; read the docs for the version the project pins |
-    -| Modern Syntax | `references/modern-syntax.md` | ES2023+ features, optional chaining, private fields |
-    +| Modern Syntax | `references/modern-syntax.md` | ES2025+ features, optional chaining, private fields |
-     | Async Patterns | `references/async-patterns.md` | Promises, async/await, error handling, event loop |
-     | Modules | `references/modules.md` | ESM vs CJS, dynamic imports, package.json exports |
-     | Browser APIs | `references/browser-apis.md` | Fetch, Web Workers, Storage, IntersectionObserver |
-    @@ -51,7 +51,7 @@
-     ## Constraints
+         best_trial = trainer.hyperparameter_search(
+    ~ kotlin-specialist/references/dsl-idioms.md
+    --- a/kotlin-specialist/references/dsl-idioms.md
+    +++ b/kotlin-specialist/references/dsl-idioms.md
+    @@ -203,8 +203,9 @@
      
-     ### MUST DO
-    -- Use ES2023+ features exclusively
-    +- Use ES2025+ features exclusively
-     - Use `X | null` or `X | undefined` patterns
-     - Use optional chaining (`?.`) and nullish coalescing (`??`)
-     - Use async/await for all asynchronous operations
-    ~ javascript-pro/references/modern-syntax.md
-    --- a/javascript-pro/references/modern-syntax.md
-    +++ b/javascript-pro/references/modern-syntax.md
-    @@ -1,4 +1,4 @@
-    -# Modern JavaScript Syntax (ES2023+)
-    +# Modern JavaScript Syntax (ES2025+)
-     
-     ## Optional Chaining and Nullish Coalescing
-     
-    @@ -215,10 +215,10 @@
-     }
+     // Usage
+     val email = "user@example.com"
+    +val recipients = mutableListOf<String>()
+         .applyIf(email.isValidEmail()) {
+    -        lowercase()
+    +        add(email)
+         }
      ```
      
-    -## Iterator Helpers (Stage 3)
-    -
-    -```javascript
-    -// When available - chaining iterator operations
-    +## Iterator Helpers (ES2025)
-    +
-    +```javascript
-    +// Chain iterator operations without creating intermediate arrays
-     const result = [1, 2, 3, 4, 5]
-       .values()
-       .map(x => x * 2)
-    @@ -270,3 +270,5 @@
-     | Object.hasOwn() | ES2022 | `Object.hasOwn(obj, 'key')` |
-     | Array.findLast() | ES2023 | `arr.findLast(fn)` |
-     | toSorted() | ES2023 | `arr.toSorted()` |
-    +| Object.groupBy() | ES2024 | `Object.groupBy(items, fn)` |
-    +| Iterator helpers | ES2025 | `iterator.map(fn).toArray()` |
-    ~ laravel-specialist/SKILL.md
-    --- a/laravel-specialist/SKILL.md
-    +++ b/laravel-specialist/SKILL.md
-    @@ -12,13 +12,13 @@
-       scope: implementation
-       output-format: code
-       upstream-docs: https://laravel.com/docs
-    -  baseline: "Laravel 12, PHP 8.2"
-    +  baseline: "Laravel 12, PHP 8.3"
-       related-skills: fullstack-guardian, test-master, devops-engineer, security-reviewer
-     ---
+    ~ kotlin-specialist/references/multiplatform-kmp.md
+    --- a/kotlin-specialist/references/multiplatform-kmp.md
+    +++ b/kotlin-specialist/references/multiplatform-kmp.md
+    @@ -70,34 +70,37 @@
+         sourceSets {
+             val commonMain by getting {
+                 dependencies {
+    -                implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.3")
+    -                implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.2")
+    -                implementation("io.ktor:ktor-client-core:2.3.7")
+    +                implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
+    +                implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
+    +                implementation("io.ktor:ktor-client-core:3.6.2")
+    +                implementation("io.ktor:ktor-client-content-negotiation:3.6.2")
+    +                implementation("io.ktor:ktor-serialization-kotlinx-json:3.6.2")
+    +                implementation("io.ktor:ktor-client-logging:3.6.2")
+                 }
+             }
      
-     # Laravel Specialist
+             val commonTest by getting {
+                 dependencies {
+                     implementation(kotlin("test"))
+    -                implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3")
+    +                implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
+                 }
+             }
      
-    -Senior Laravel specialist with deep expertise in Laravel 12+, Eloquent ORM, and modern PHP 8.2+ development.
-    +Senior Laravel specialist with deep expertise in Laravel 12+, Eloquent ORM, and modern PHP 8.3+ development.
+             val androidMain by getting {
+                 dependencies {
+    -                implementation("io.ktor:ktor-client-okhttp:2.3.7")
+    +                implementation("io.ktor:ktor-client-okhttp:3.6.2")
+                 }
+             }
      
-     ## Core Workflow
+             val iosMain by getting {
+                 dependencies {
+    -                implementation("io.ktor:ktor-client-darwin:2.3.7")
+    +                implementation("io.ktor:ktor-client-darwin:3.6.2")
+                 }
+             }
      
-    @@ -44,7 +44,7 @@
-     ## Constraints
+             val jvmMain by getting {
+                 dependencies {
+    -                implementation("io.ktor:ktor-client-cio:2.3.7")
+    +                implementation("io.ktor:ktor-client-cio:3.6.2")
+                 }
+             }
+         }
+    ~ ml-pipeline/references/experiment-tracking.md
+    --- a/ml-pipeline/references/experiment-tracking.md
+    +++ b/ml-pipeline/references/experiment-tracking.md
+    @@ -537,7 +537,7 @@
      
-     ### MUST DO
-    -- Use PHP 8.2+ features (readonly, enums, typed properties)
-    +- Use PHP 8.3+ features (readonly, enums, typed properties, typed class constants)
-     - Type hint all method parameters and return types
-     - Use Eloquent relationships properly (avoid N+1 with eager loading)
-     - Implement API resources for transforming data
-    @@ -290,7 +290,7 @@
+     ```python
+     import json
+    -from datetime import datetime
+    +from datetime import datetime, timezone
+     from pathlib import Path
+     from dataclasses import dataclass, field, asdict
+     from typing import Optional
+    @@ -553,7 +553,7 @@
+         metrics: dict = field(default_factory=dict)
+         artifacts: list = field(default_factory=list)
+         tags: dict = field(default_factory=dict)
+    -    start_time: str = field(default_factory=lambda: datetime.utcnow().isoformat())
+    +    start_time: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+         end_time: Optional[str] = None
+         status: str = "running"
      
-     ## Knowledge Reference
+    @@ -603,7 +603,7 @@
+                 self.current_experiment.metrics[key].append({
+                     "value": value,
+                     "step": step,
+    -                "timestamp": datetime.utcnow().isoformat(),
+    +                "timestamp": datetime.now(timezone.utc).isoformat(),
+                 })
      
-    -Laravel 12+, Eloquent ORM, PHP 8.2+, API resources, Sanctum/Passport, queues, Horizon, Livewire, Inertia, Octane, Pest/PHPUnit, Redis, broadcasting, events/listeners, notifications, task scheduling
-    +Laravel 12+, Eloquent ORM, PHP 8.3+, API resources, Sanctum/Passport, queues, Horizon, Livewire, Inertia, Octane, Pest/PHPUnit, Redis, broadcasting, events/listeners, notifications, task scheduling
+             self._save_experiment()
+    @@ -638,7 +638,7 @@
+                 return
      
-     Maintained by [@jeffallan](https://github.com/jeffallan), Principal Consultant at [Synergetic Solutions](https://synergetic.solutions)
+             self.current_experiment.status = status
+    -        self.current_experiment.end_time = datetime.utcnow().isoformat()
+    +        self.current_experiment.end_time = datetime.now(timezone.utc).isoformat()
+             self._save_experiment()
+             self.current_experiment = None
      
-    ~ nestjs-expert/references/migration-from-express.md
-    --- a/nestjs-expert/references/migration-from-express.md
-    +++ b/nestjs-expert/references/migration-from-express.md
-    @@ -986,7 +986,7 @@
+    ~ ml-pipeline/references/feature-engineering.md
+    --- a/ml-pipeline/references/feature-engineering.md
+    +++ b/ml-pipeline/references/feature-engineering.md
+    @@ -65,7 +65,7 @@
+         """Save pipeline with version metadata."""
+         import hashlib
+         import json
+    -    from datetime import datetime
+    +    from datetime import datetime, timezone
      
-     Gradually replace Express routes with NestJS while both run simultaneously.
+         artifact_path = f"{path}/feature_pipeline_v{version}.joblib"
+         metadata_path = f"{path}/feature_pipeline_v{version}_metadata.json"
+    @@ -74,7 +74,7 @@
      
-    -**Cross-reference:** See `../legacy-modernizer/references/strangler-fig-pattern.md` for detailed implementation.
-    +**Cross-reference:** See `../../legacy-modernizer/references/strangler-fig-pattern.md` for detailed implementation.
+         metadata = {
+             "version": version,
+    -        "created_at": datetime.utcnow().isoformat(),
+    +        "created_at": datetime.now(timezone.utc).isoformat(),
+             "feature_names_in": list(pipeline.feature_names_in_),
+             "n_features_out": pipeline.n_features_out_,
+         }
+    ~ ml-pipeline/references/model-validation.md
+    --- a/ml-pipeline/references/model-validation.md
+    +++ b/ml-pipeline/references/model-validation.md
+    @@ -594,7 +594,7 @@
      
-     ```typescript
-     // main.ts - Running both Express and NestJS
-    ~ nextjs-developer/SKILL.md
-    --- a/nextjs-developer/SKILL.md
-    +++ b/nextjs-developer/SKILL.md
-    @@ -1,24 +1,24 @@
-     ---
-     name: nextjs-developer
-    -description: "Use when building Next.js 15+ applications with App Router, server components, or server actions. Invoke to configure route handlers, implement middleware, set up API routes, add streaming SSR, write generateMetadata for SEO, scaffold loading.tsx/error.tsx boundaries, or deploy to Vercel. Triggers on: Next.js, Next.js 15, Next.js 16, App Router, RSC, use server, Server Components, Server Actions, React Server Components, generateMetadata, loading.tsx, Next.js deployment, Vercel, Next.js performance."
-    +description: "Use when building Next.js 16+ applications with App Router, server components, or server actions. Invoke to configure route handlers, implement proxy, set up API routes, add streaming SSR, write generateMetadata for SEO, scaffold loading.tsx/error.tsx boundaries, or deploy to Vercel. Triggers on: Next.js, Next.js 16, App Router, RSC, use server, Server Components, Server Actions, React Server Components, generateMetadata, loading.tsx, Next.js deployment, Vercel, Next.js performance."
-     license: MIT
-     metadata:
-       author: https://github.com/Jeffallan
-       company: https://synergetic.solutions
-       version: "1.1.0"
-       domain: frontend
-    -  triggers: Next.js, Next.js 15, Next.js 16, App Router, Server Components, Server Actions, React Server Components, Next.js deployment, Vercel, Next.js performance
-    +  triggers: Next.js, Next.js 16, App Router, Server Components, Server Actions, React Server Components, Next.js deployment, Vercel, Next.js performance
-       role: specialist
-       scope: implementation
-       output-format: code
-       upstream-docs: https://nextjs.org/docs
-    -  baseline: "Next.js 15"
-    +  baseline: "Next.js 16"
-       related-skills: typescript-pro, nuxt-expert, firebase-expert
-     ---
+     ```python
+     from dataclasses import dataclass
+    -from datetime import datetime
+    +from datetime import datetime, timezone
+     from typing import Any, Optional
+     import logging
+     import json
+    @@ -659,7 +659,7 @@
      
-     # Next.js Developer
-     
-    -Senior Next.js developer with expertise in Next.js 15+ App Router, server components, and full-stack deployment with focus on performance and SEO excellence.
-    +Senior Next.js developer with expertise in Next.js 16+ App Router, server components, and full-stack deployment with focus on performance and SEO excellence.
-     
-     ## Core Workflow
-     
-    @@ -145,7 +145,7 @@
-     
-     ## Knowledge Reference
-     
-    -Next.js 15+, App Router, React Server Components, Server Actions, Streaming SSR, Partial Prerendering, next/image, next/font, Metadata API, Route Handlers, Middleware, Edge Runtime, Turbopack, Vercel deployment
-    +Next.js 16+, App Router, React Server Components, Server Actions, Streaming SSR, Cache Components (cacheComponents), next/image, next/font, Metadata API, Route Handlers, Proxy (Node.js runtime), Turbopack, Vercel deployment
-     
-     Maintained by [@jeffallan](https://github.com/jeffallan), Principal Consultant at [Synergetic Solutions](https://synergetic.solutions)
-     
-    ~ nextjs-developer/references/app-router.md
-    --- a/nextjs-developer/references/app-router.md
-    +++ b/nextjs-developer/references/app-router.md
-    @@ -24,7 +24,8 @@
-     │   ├── settings/
-     │   │   └── page.tsx      # /dashboard/settings
-     │   └── @analytics/       # Parallel route (slot)
-    -│       └── page.tsx
-    +│       ├── page.tsx
-    +│       └── default.tsx   # Required fallback in Next.js 16
-     │
-     ├── blog/
-     │   ├── [slug]/
-    @@ -52,7 +53,7 @@
-         default: 'My App',
-         template: '%s | My App'
-       },
-    -  description: 'Next.js 15 application',
-    +  description: 'Next.js 16 application',
-     }
-     
-     export default function RootLayout({
-    ~ nextjs-developer/references/data-fetching.md
-    --- a/nextjs-developer/references/data-fetching.md
-    +++ b/nextjs-developer/references/data-fetching.md
-    @@ -127,7 +127,7 @@
-     
-     export async function createPost() {
-       // Revalidate all fetches tagged with 'posts'
-    -  revalidateTag('posts')
-    +  revalidateTag('posts', 'max')
-     }
-     ```
-     
-    ~ nextjs-developer/references/server-actions.md
-    --- a/nextjs-developer/references/server-actions.md
-    +++ b/nextjs-developer/references/server-actions.md
+                     comparison = PredictionComparison(
+                         request_id=request_id,
+    -                    timestamp=datetime.utcnow(),
+    +                    timestamp=datetime.now(timezone.utc),
+                         production_prediction=production_pred,
+                         shadow_prediction=shadow_pred,
+                         production_latency_ms=prod_latency,
+    ~ ml-pipeline/references/pipeline-orchestration.md
+    --- a/ml-pipeline/references/pipeline-orchestration.md
+    +++ b/ml-pipeline/references/pipeline-orchestration.md
     @@ -293,7 +293,7 @@
-     // app/actions.ts
-     'use server'
+     from airflow.operators.empty import EmptyOperator
+     from airflow.providers.amazon.aws.operators.s3 import S3CreateObjectOperator
+     from airflow.utils.trigger_rule import TriggerRule
+    -from datetime import datetime, timedelta
+    +from datetime import datetime, timedelta, timezone
+     import json
      
-    -import { revalidatePath, revalidateTag } from 'next/cache'
-    +import { revalidatePath, updateTag } from 'next/cache'
+     default_args = {
+    @@ -432,7 +432,7 @@
+         return {
+             "model_path": deploy_path,
+             "metrics": metrics,
+    -        "deployed_at": datetime.utcnow().isoformat(),
+    +        "deployed_at": datetime.now(timezone.utc).isoformat(),
+         }
      
-     export async function updatePost(id: string, data: UpdatePostData) {
-       await db.post.update({ where: { id }, data })
-    @@ -305,8 +305,8 @@
-       // Revalidate all paths in a layout
-       revalidatePath('/posts', 'layout')
+     with DAG(
+    @@ -636,7 +636,7 @@
+     def deploy_model(model, metrics: dict, threshold: float) -> bool:
+         """Deploy model if metrics pass threshold."""
+         import joblib
+    -    from datetime import datetime
+    +    from datetime import datetime, timezone
      
-    -  // Revalidate by cache tag
-    -  revalidateTag('posts')
-    +  // Revalidate by cache tag and refresh immediately (Server Actions)
-    +  updateTag('posts')
+         logger = get_run_logger()
+     
+    @@ -647,7 +647,7 @@
+             return False
+     
+         # Save model
+    -    model_path = f"/models/model_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.joblib"
+    +    model_path = f"/models/model_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.joblib"
+         joblib.dump(model, model_path)
+         logger.info(f"Model deployed to {model_path}")
+     
+    ~ rag-architect/references/chunking-strategies.md
+    --- a/rag-architect/references/chunking-strategies.md
+    +++ b/rag-architect/references/chunking-strategies.md
+    @@ -802,7 +802,7 @@
+     
+     ```python
+     from dataclasses import dataclass
+    -from datetime import datetime
+    +from datetime import datetime, timezone
+     import hashlib
+     
+     @dataclass
+    @@ -831,7 +831,7 @@
+             "content_hash": hashlib.md5(text.encode()).hexdigest()[:12],
+     
+             # Temporal
+    -        "indexed_at": datetime.utcnow().isoformat(),
+    +        "indexed_at": datetime.now(timezone.utc).isoformat(),
+     
+             # Position context
+             "position": "start" if chunk_index == 0 else (
+    ~ rag-architect/references/retrieval-optimization.md
+    --- a/rag-architect/references/retrieval-optimization.md
+    +++ b/rag-architect/references/retrieval-optimization.md
+    @@ -478,7 +478,7 @@
+     ### Temporal Filtering
+     
+     ```python
+    -from datetime import datetime, timedelta
+    +from datetime import datetime, timedelta, timezone
+     
+     def search_recent_documents(
+         query_embedding: list[float],
+    @@ -487,7 +487,7 @@
+         top_k: int = 10
+     ) -> list[SearchResult]:
+         """Search documents updated within time window."""
+    -    cutoff_date = datetime.utcnow() - timedelta(days=days_back)
+    +    cutoff_date = datetime.now(timezone.utc) - timedelta(days=days_back)
+     
+         return vector_store.search(
+             vector=query_embedding,
+    @@ -510,10 +510,12 @@
+             top_k=top_k * 3
+         )
+     
+    -    now = datetime.utcnow()
+    +    now = datetime.now(timezone.utc)
+     
+         def compute_boosted_score(result):
+             doc_date = datetime.fromisoformat(result.metadata["updated_at"])
+    +        if doc_date.tzinfo is None:
+    +            doc_date = doc_date.replace(tzinfo=timezone.utc)
+             days_old = (now - doc_date).days
+             recency_score = max(0, 1 - (days_old / 365))  # Decay over 1 year
+             return result.score * (1 - recency_weight) + recency_score * recency_weight
+    ~ wordpress-pro/references/hooks-filters.md
+    --- a/wordpress-pro/references/hooks-filters.md
+    +++ b/wordpress-pro/references/hooks-filters.md
+    @@ -41,7 +41,7 @@
+         register_post_type('product', [...]);
      }
-     ```
      
-    ~ prompt-engineer/SKILL.md
-    --- a/prompt-engineer/SKILL.md
-    +++ b/prompt-engineer/SKILL.md
-    @@ -125,7 +125,7 @@
+    -// Using anonymous functions (PHP 8.3+)
+    +// Using anonymous functions
+     add_action('wp_footer', function(): void {
+         echo '<!-- Custom footer content -->';
+     }, 99);
+    @@ -800,7 +800,7 @@
+     - Pass relevant context to hooks (post ID, data arrays)
+     - Check `has_filter()`/`has_action()` before calling expensive operations
+     - Use appropriate priorities (don't default to 10 when order matters)
+    -- Type hint callback parameters and return values (PHP 8.3+)
+    +- Type hint callback parameters and return values
+     - Use namespaced functions or class methods as callbacks
      
-     When delivering prompt work, provide:
-     1. Final prompt with clear sections (role, task, constraints, format)
-    -2. Test cases and evaluation results
-    +2. Test cases and evaluation results (results and baseline numbers only from runs you actually did or the user gave; if you couldn't run the prompt, list the test cases with expected outputs, mark results `Not run yet`, and never write an accuracy or score)
-     3. Usage instructions (temperature, max tokens, model version)
-     4. Performance metrics and comparison with baselines
-     5. Known limitations and edge cases
-    ~ python-pro/references/async-patterns.md
-    --- a/python-pro/references/async-patterns.md
-    +++ b/python-pro/references/async-patterns.md
-    @@ -302,6 +302,10 @@
-     ## Async Iteration Protocol
-     
-     ```python
-    +import asyncio
-    +from typing import Self
-    +
-    +
-     class AsyncRange:
-         def __init__(self, start: int, end: int) -> None:
-             self.start = start
-    @@ -319,9 +323,13 @@
-             self.current += 1
-             return value
-     
-    -# Usage
-    -async for i in AsyncRange(0, 5):
-    -    print(i)
-    +async def main() -> None:
-    +    async for item in AsyncRange(0, 5):
-    +        print(item)
-    +
-    +
-    +if __name__ == "__main__":
-    +    asyncio.run(main())
-     ```
-     
-     ## Mixing Sync and Async
-    ~ security-reviewer/references/sast-tools.md
-    --- a/security-reviewer/references/sast-tools.md
-    +++ b/security-reviewer/references/sast-tools.md
-    @@ -25,13 +25,11 @@
-     bandit -r . -ll  # Only high severity
-     
-     # Safety - Dependency check
-    +# The Safety CLI's PyPI package is `safety`. Never install `pyupio-safety`:
-    +# that name does not belong to Safety and is held by an unrelated account.
-     pip install safety
-     safety check
-     safety check -r requirements.txt --json > safety-report.json
-    -
-    -# Pyup Safety
-    -pip install pyupio-safety
-    -pyupio-safety check
-     ```
-     
-     ## Go
-    ~ spark-engineer/references/streaming-patterns.md
-    --- a/spark-engineer/references/streaming-patterns.md
-    +++ b/spark-engineer/references/streaming-patterns.md
-    @@ -429,13 +429,29 @@
-     ```python
-     # Join two streams - requires watermarks on both
-     from pyspark.sql import functions as F
-    -
-    -stream1 = spark.readStream.format("kafka")...
-    -stream2 = spark.readStream.format("kafka")...
-    -
-    -# Both streams need watermarks
-    -stream1_wm = stream1.withWatermark("event_time", "10 minutes")
-    -stream2_wm = stream2.withWatermark("event_time", "10 minutes")
-    +from pyspark.sql.types import StructType, StructField, StringType, TimestampType
-    +
-    +event_schema = StructType([
-    +    StructField("user_id", StringType()),
-    +    StructField("event_time", TimestampType())
-    +])
-    +
-    +def read_events(topic):
-    +    return (spark.readStream
-    +        .format("kafka")
-    +        .option("kafka.bootstrap.servers", "broker1:9092")
-    +        .option("subscribe", topic)
-    +        .load()
-    +        .select(F.from_json(F.col("value").cast("string"), event_schema).alias("data"))
-    +        .select("data.*"))
-    +
-    +stream1 = read_events("topic1")
-    +stream2 = read_events("topic2")
-    +
-    +# Both streams need watermarks; the aliases let the join condition
-    +# refer to columns as stream1.<col> and stream2.<col>
-    +stream1_wm = stream1.withWatermark("event_time", "10 minutes").alias("stream1")
-    +stream2_wm = stream2.withWatermark("event_time", "10 minutes").alias("stream2")
-     
-     # Inner join with time constraint
-     result = stream1_wm.join(
-  已同步本地内容: 新增 0 / 更新 18 / 删除 2 -> /home/runner/work/opencode-skills-hub/opencode-skills-hub/Jeffallan-claude-skills
+     ### Do Not
+  已同步本地内容: 新增 0 / 更新 13 / 删除 0 -> /home/runner/work/opencode-skills-hub/opencode-skills-hub/Jeffallan-claude-skills
 
 ============================================================
 [zhaoxuya520-reverse-skill] 开始更新 (https://github.com/zhaoxuya520/reverse-skill)

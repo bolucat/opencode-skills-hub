@@ -1,6 +1,6 @@
 
 ############################################################
-# skills-updater 运行时间: 2026-12-26 22:17:33
+# skills-updater 运行时间: 2026-12-27 22:47:42
 ############################################################
 
 ============================================================
@@ -28,10 +28,7 @@
 [jailbreaks] 开始更新 (https://github.com/togg53192-cmd/jailbreaks)
   已定位 skills 目录: 仓库根目录（无 skills 子目录）
   Diff 结果（本地 <-> 远程）:
-  [新增的文件]
-    + Moonshot AI/kimi-k-3-2-flash.md
-    + SubQ/subq-savant-1.4.md
-    + SubQ/subq-savant-1.5.md
-  已同步本地内容: 新增 3 / 更新 0 / 删除 0 -> /home/runner/work/opencode-skills-hub/opencode-skills-hub/jailbreaks
+  无变化
+  本地内容已是最新，无需改动: /home/runner/work/opencode-skills-hub/opencode-skills-hub/jailbreaks
 
 全部仓库更新完成。

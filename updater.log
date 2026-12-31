@@ -1,6 +1,6 @@
 
 ############################################################
-# skills-updater 运行时间: 2026-12-31 00:40:02
+# skills-updater 运行时间: 2027-01-01 00:02:40
 ############################################################
 
 ============================================================
@@ -21,8 +21,821 @@
 [zhaoxuya520-reverse-skill] 开始更新 (https://github.com/zhaoxuya520/reverse-skill)
   已定位 skills 目录: skills（skills）
   Diff 结果（本地 <-> 远程）:
-  无变化
-  本地内容已是最新，无需改动: /home/runner/work/opencode-skills-hub/opencode-skills-hub/zhaoxuya520-reverse-skill
+  [新增的文件]
+    + apk-reverse/tests/test_decode_exit_status.py
+    + apk-reverse/tests/test_frida_run.py
+    + apk-reverse/tests/test_manifest_summary.py
+    + apk-reverse/tests/test_rebuild_sign_install.py
+    + diagram-generator/tests/test_render_diagram.py
+    + diagram-generator/tests/test_svg_passthrough.py
+    + go-rust-reverse/tests/benchmark_extract_strings.py
+    + go-rust-reverse/tests/test_extract_strings.py
+    + go-rust-reverse/tests/test_pe_exports.py
+    + scripts/tests/test_consolidate_writes.py
+  [修改的文件]
+    ~ apk-reverse/SKILL.md
+    --- a/apk-reverse/SKILL.md
+    +++ b/apk-reverse/SKILL.md
+    @@ -62,6 +62,7 @@
+     - 默认在原 APK 同目录创建任务输出目录
+     - 输出 `package`、`java_files`、`smali_dirs`、`so_files` 等摘要
+     - 兼容 `jadx` 部分反编译错误但仍然有可用产物的情况
+    +- `apktool` 解包失败时先输出摘要，再返回其非零退出码；`decode.sh` 遵循相同规则。已有 `jadx` 产物会保留，显式跳过 `apktool` 的行为不变。
+     
+     示例：
+     
+    @@ -112,14 +113,20 @@
+     
+     - 抽取包名
+     - 列权限
+    -- 列 activity/service/receiver/provider
+    -- 标出主启动 activity
+    +- 列 activity/activity-alias/service/receiver/provider
+    +- 标出声明了 MAIN + LAUNCHER 的启动组件（含 activity-alias）
+     
+     示例：
+     
+     ```powershell
+     pwsh -File "<skill-root>\apk-reverse\scripts\manifest-summary.ps1" -ManifestPath "C:\work\apktool_out\AndroidManifest.xml"
+     ```
+    +
+    +输出字段说明：
+    +
+    +- `main_activity` 是声明的启动组件名；若组件是 alias，保留 alias 的 `android:name`，不要把它当成实现类名。
+    +- `activity_alias_count` 是 alias 声明数量；`activity_alias` 行的制表符分隔字段依次为 `name`、`exported`、`enabled`、`targetActivity`，末列指出实现 activity。
+    +- 启动列表是静态声明摘要，不推断运行时可用性；仍保留 `enabled` / `exported` 原始属性，不额外过滤组件。
+     
+     如果要分析 `.so`、`lib/arm64-v8a/*.so`、`lib/armeabi-v7a/*.so`，再结合：
+     
+    ~ apk-reverse/scripts/decode.ps1
+      (二进制文件或无法解码，仅标记为已修改)
+    ~ apk-reverse/scripts/decode.sh
+    --- a/apk-reverse/scripts/decode.sh
+    +++ b/apk-reverse/scripts/decode.sh
+    @@ -114,7 +114,7 @@
+     
+     echo ""
+     echo "═══════════════════════════════════════════"
+    -echo "  APK 解包完成"
+    +echo "  APK 解包摘要"
+     echo "═══════════════════════════════════════════"
+     echo "  task_root=$TASK_ROOT"
+     echo "  jadx_out=$JADX_OUT"
+    @@ -125,3 +125,7 @@
+     echo "  java_files=$JAVA_COUNT"
+     echo "  smali_dirs=$SMALI_DIRS"
+     echo "  so_files=$SO_COUNT"
+    +
+    +# Preserve the summary and any usable jadx output, but do not report a failed
+    +# apktool decode as a successful command. Skipping apktool keeps its status 0.
+    +exit "$APKTOOL_EXIT"
+    ~ apk-reverse/scripts/frida-run.ps1
+      (二进制文件或无法解码，仅标记为已修改)
+    ~ apk-reverse/scripts/frida-run.sh
+    --- a/apk-reverse/scripts/frida-run.sh
+    +++ b/apk-reverse/scripts/frida-run.sh
+    @@ -112,8 +112,8 @@
+     FRIDA_ARGS+=("$TARGET")
+     FRIDA_ARGS+=("-l" "$SCRIPT_PATH")
+     
+    -if [[ "$PAUSE" != "true" ]]; then
+    -    FRIDA_ARGS+=("--no-pause")
+    +if [[ "$PAUSE" == "true" ]]; then
+    +    FRIDA_ARGS+=("--pause")
+     fi
+     
+     echo "=== Frida 注入 ==="
+    ~ apk-reverse/scripts/manifest-summary.ps1
+      (二进制文件或无法解码，仅标记为已修改)
+    ~ apk-reverse/scripts/rebuild-sign-install.ps1
+      (二进制文件或无法解码，仅标记为已修改)
+    ~ apk-reverse/scripts/rebuild-sign-install.sh
+    --- a/apk-reverse/scripts/rebuild-sign-install.sh
+    +++ b/apk-reverse/scripts/rebuild-sign-install.sh
+    @@ -86,6 +86,7 @@
+     # ─── 生成 debug keystore（如果不存在） ─────────────────────────────────────────────
+     
+     if [[ ! -f "$KEYSTORE" ]]; then
+    +    mkdir -p "$(dirname "$KEYSTORE")"
+         echo "INFO: 生成 debug keystore: $KEYSTORE"
+         keytool -genkeypair -v \
+             -keystore "$KEYSTORE" \
+    ~ diagram-generator/scripts/render_diagram.py
+    --- a/diagram-generator/scripts/render_diagram.py
+    +++ b/diagram-generator/scripts/render_diagram.py
+    @@ -75,43 +75,37 @@
+     def render_plantuml(src: Path, out: Path, fmt: str) -> None:
+         plantuml = shutil.which("plantuml")
+         java = shutil.which("java")
+    +    jar = os.environ.get("PLANTUML_JAR")
+         if plantuml:
+    -        with tempfile.TemporaryDirectory() as tmp:
+    -            tmp_path = Path(tmp)
+    -            temp_src = tmp_path / src.name
+    -            temp_src.write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
+    -            run([plantuml, f"-t{fmt}", str(temp_src)], cwd=tmp_path)
+    -            produced = temp_src.with_suffix("." + fmt)
+    -            if not produced.exists():
+    -                candidates = list(tmp_path.glob(f"*.{fmt}"))
+    -                if not candidates:
+    -                    raise RuntimeError("PlantUML completed but no output file was found")
+    -                produced = candidates[0]
+    -            shutil.copyfile(produced, out)
+    -            return
+    -    jar = os.environ.get("PLANTUML_JAR")
+    -    if java and jar and Path(jar).exists():
+    -        with tempfile.TemporaryDirectory() as tmp:
+    -            tmp_path = Path(tmp)
+    -            temp_src = tmp_path / src.name
+    -            temp_src.write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
+    -            run([java, "-jar", jar, f"-t{fmt}", str(temp_src)], cwd=tmp_path)
+    -            produced = temp_src.with_suffix("." + fmt)
+    -            if not produced.exists():
+    -                candidates = list(tmp_path.glob(f"*.{fmt}"))
+    -                if not candidates:
+    -                    raise RuntimeError("PlantUML completed but no output file was found")
+    -                produced = candidates[0]
+    -            shutil.copyfile(produced, out)
+    -            return
+    -    raise RuntimeError(
+    -        "PlantUML rendering requires `plantuml` on PATH, or Java plus PLANTUML_JAR pointing to plantuml.jar. "
+    -        "Return the PlantUML source only if no renderer is available."
+    -    )
+    +        command = [str(Path(plantuml).resolve())]
+    +    elif java and jar and Path(jar).exists():
+    +        command = [str(Path(java).resolve()), "-jar", str(Path(jar).resolve())]
+    +    else:
+    +        raise RuntimeError(
+    +            "PlantUML rendering requires `plantuml` on PATH, or Java plus PLANTUML_JAR pointing to plantuml.jar. "
+    +            "Return the PlantUML source only if no renderer is available."
+    +        )
+    +
+    +    src = src.resolve()
+    +    with tempfile.TemporaryDirectory() as tmp:
+    +        tmp_path = Path(tmp).resolve()
+    +        # Preserve source-relative includes while keeping generated files away
+    +        # from the source tree. PlantUML's absolute -o applies to all outputs.
+    +        run(command + [f"-t{fmt}", "-o", str(tmp_path), str(src)], cwd=src.parent)
+    +        produced = tmp_path / src.with_suffix("." + fmt).name
+    +        if not produced.exists():
+    +            candidates = list(tmp_path.glob(f"*.{fmt}"))
+    +            if not candidates:
+    +                raise RuntimeError("PlantUML completed but no output file was found")
+    +            produced = candidates[0]
+    +        shutil.copyfile(produced, out)
+     
+     
+     def render_svg_source(src: Path, out: Path, fmt: str) -> None:
+         if fmt == "svg":
+    +        # The default SVG output is the source itself, which needs no copy.
+    +        if src.is_file() and out.exists() and src.samefile(out):
+    +            return
+             shutil.copyfile(src, out)
+             return
+         rsvg = shutil.which("rsvg-convert")
+    ~ go-rust-reverse/scripts/extract_strings.py
+    --- a/go-rust-reverse/scripts/extract_strings.py
+    +++ b/go-rust-reverse/scripts/extract_strings.py
+    @@ -18,8 +18,11 @@
+     """
+     import re
+     import sys
+    +from itertools import islice
+     
+     ASCII = re.compile(rb"[\x20-\x7e]{5,}")
+    +ASCII_RUN = re.compile(rb"[\x20-\x7e]+")
+    +NON_ASCII = re.compile(rb"[^\x20-\x7e]")
+     
+     FILTERS = {
+         "gofunc": re.compile(r"^(main|github\.com/|pkg/|sdk/|runtime\.|internal/|type:|go:|net/|crypto/|os/|sync\.)\S*"),
+    @@ -29,17 +32,49 @@
+     }
+     
+     
+    +def iter_strings(path, minlen=5, chunk_size=256 * 1024):
+    +    """Yield complete ASCII runs, including strings crossing read boundaries.
+    +
+    +    Working storage is bounded by the current chunk and its matches, plus the
+    +    longest unfinished string.
+    +    Keep the original extractor's minimum of five printable bytes.
+    +    """
+    +    if chunk_size <= 0:
+    +        raise ValueError("chunk_size must be positive")
+    +    minimum = max(5, minlen)
+    +    pending = bytearray()
+    +    with open(path, "rb") as source:
+    +        for chunk in iter(lambda: source.read(chunk_size), b""):
+    +            offset = 0
+    +            if pending:
+    +                prefix = ASCII_RUN.match(chunk)
+    +                if prefix:
+    +                    pending.extend(prefix.group())
+    +                    offset = prefix.end()
+    +                    if offset == len(chunk):
+    +                        continue
+    +                if len(pending) >= minimum:
+    +                    yield pending.decode("ascii")
+    +                pending.clear()
+    +            end = len(chunk)
+    +            if 0x20 <= chunk[-1] <= 0x7e:
+    +                # Exclude the unfinished suffix once per chunk, so complete
+    +                # strings can be scanned together without per-match boundary checks.
+    +                delimiter = NON_ASCII.search(chunk[::-1])
+    +                end = len(chunk) - delimiter.start() if delimiter else 0
+    +                del delimiter
+    +            values = ASCII.findall(chunk, offset, end)
+    +            if minimum > 5:
+    +                values = (value for value in values if len(value) >= minimum)
+    +            yield from map(bytes.decode, values)
+    +            pending.extend(chunk[end:])
+    +    if len(pending) >= minimum:
+    +        yield pending.decode("ascii")
+    +
+    +
+     def strings(path, minlen=5):
+    -    data = open(path, "rb").read()
+    -    out = []
+    -    for m in ASCII.finditer(data):
+    -        try:
+    -            s = m.group().decode("ascii")
+    -        except UnicodeDecodeError:
+    -            continue
+    -        if len(s) >= minlen:
+    -            out.append(s)
+    -    return out
+    +    """Compatibility wrapper for callers that need every occurrence as a list."""
+    +    return list(iter_strings(path, minlen=minlen))
+     
+     
+     def main():
+    @@ -48,14 +83,23 @@
+             return 2
+         path = sys.argv[1]
+         which = sys.argv[2] if len(sys.argv) > 2 else "all"
+    -    ss = strings(path)
+    -    uniq = sorted(set(ss))
+         if which == "count":
+    -        print(f"{path}: {len(ss)} strings, {len(uniq)} unique")
+    +        count = 0
+    +        uniq = set()
+    +        values = iter_strings(path)
+    +        while True:
+    +            batch = list(islice(values, 8192))
+    +            if not batch:
+    +                break
+    +            count += len(batch)
+    +            uniq.update(batch)
+    +            del batch
+    +        print(f"{path}: {count} strings, {len(uniq)} unique")
+             return 0
+         pat = FILTERS.get(which)
+    -    hits = [s for s in uniq if pat.search(s)] if pat else uniq
+    -    for s in hits:
+    +    values = iter_strings(path)
+    +    hits = set(filter(pat.search, values) if pat else values)
+    +    for s in sorted(hits):
+             print(s)
+         return 0
+     
+    ~ go-rust-reverse/scripts/pe_exports.py
+    --- a/go-rust-reverse/scripts/pe_exports.py
+    +++ b/go-rust-reverse/scripts/pe_exports.py
+    @@ -13,7 +13,8 @@
+     
+     
+     def read(path):
+    -    d = open(path, "rb").read()
+    +    with open(path, "rb") as source:
+    +        d = source.read()
+         if len(d) < 0x40 or d[:2] != b"MZ":
+             print(f"{path}: not a PE (missing MZ)")
+             return 1
+    @@ -29,7 +30,7 @@
+         pe32plus = magic == 0x20B
+         dd_off = opt + (112 if pe32plus else 96)
+         exp_rva, _exp_size = struct.unpack_from("<II", d, dd_off)
+    -    image_base = struct.unpack_from("<Q" if pe32plus else "<I", d, opt + 24)[0]
+    +    image_base = struct.unpack_from("<Q" if pe32plus else "<I", d, opt + (24 if pe32plus else 28))[0]
+         sec = opt + opt_size
+         secs = []
+         for i in range(nsec):
+    @@ -52,7 +53,7 @@
+             print("no export directory")
+             return 0
+         eo = rva_to_off(exp_rva)
+    -    nfunc, nname = struct.unpack_from("<II", d, eo + 20)
+    +    ordinal_base, nfunc, nname = struct.unpack_from("<III", d, eo + 16)
+         addr_funcs = struct.unpack_from("<I", d, eo + 28)[0]
+         addr_names = struct.unpack_from("<I", d, eo + 32)[0]
+         addr_ords = struct.unpack_from("<I", d, eo + 36)[0]
+    @@ -64,7 +65,7 @@
+             func_rva = struct.unpack_from("<I", d, ao + ordinal * 4)[0]
+             so = rva_to_off(name_rva)
+             end = d.index(b"\0", so)
+    -        print(f"  {d[so:end].decode('latin1'):40s} ord={ordinal:3d} RVA=0x{func_rva:08x} VA=0x{image_base + func_rva:x}")
+    +        print(f"  {d[so:end].decode('latin1'):40s} ord={ordinal_base + ordinal:3d} RVA=0x{func_rva:08x} VA=0x{image_base + func_rva:x}")
+         return 0
+     
+     
+    ~ ida-reverse/LOCAL-SETUP.md
+    --- a/ida-reverse/LOCAL-SETUP.md
+    +++ b/ida-reverse/LOCAL-SETUP.md
+    @@ -35,7 +35,7 @@
+     
+     | 脚本 | 作用 |
+     |------|------|
+    -| `scripts/start.ps1` | 健康则 `OK:<n>:reuse` 并刷新 last-healthy；端口在听但 RPC 超时视为忙，不杀；只在无人监听、缺 `py_eval`、或 tools/list 连续失败超过 3 分钟（且无 `opening.lock`）时替换 managed supervisor；永不杀 `ida.exe` |
+    +| `scripts/start.ps1` | 健康则 `OK:<n>:reuse` 并刷新 last-healthy；端口在听但 RPC 超时视为忙，不杀；只在无人监听、缺 `py_eval`、或 tools/list 连续失败超过 3 分钟（且无有效的 opening lease）时替换 managed supervisor；永不杀 `ida.exe` |
+     | `scripts/watchdog.ps1` | 每分钟巡检；健康 reuse；GUI / `open.ps1` 开库锁 / last-healthy 未满 3 分钟 → reuse；**tools/list 连续失败超过 3 分钟才 `-Force`** |
+     | `scripts/recover.ps1` | 立刻 `-Force` 重启 supervisor（不杀 `ida.exe`）。HTTP 客户端把 `idapro` 标成 error 时用这个 |
+     | `scripts/install-autostart.ps1` | 注册计划任务 `reverse-skill-ida-mcp`（登录 + 每分钟） |
+    ~ ida-reverse/SKILL.md
+    --- a/ida-reverse/SKILL.md
+    +++ b/ida-reverse/SKILL.md
+    @@ -57,8 +57,8 @@
+        - 第一次 `open.ps1` 超时后，idalib 的 python worker 子进程可能变成孤儿，咬着 `.id0`/`.id1`/`.nam` 不放
+        - 后续任何工具或手动拖入 IDA GUI 都会报"权限不足"
+        - **禁止** `taskkill /F /T` 杀进程树——`/T` 会把 GUI `ida.exe` 子进程一起干掉
+    -   - **解决办法**：`start.ps1` 只在端口无人监听、或 `tools/list` 快速返回但缺 `py_eval`（旧 supervisor）时替换 managed supervisor；RPC 超时且 13337 仍在听视为忙，不杀。开库时 `open.ps1` 写 `opening.lock`，watchdog 不得 `-Force`
+    -   - **死锁例外**：`tools/list` **连续失败超过 3 分钟**（按 last-healthy 时间戳，不是进程创建时间），且没有 in-flight `opening.lock`、不是 GUI 占端口时，才 `-Force` 替换 supervisor，仍不杀 `ida.exe`
+    +   - **解决办法**：`start.ps1` 只在端口无人监听、或 `tools/list` 快速返回但缺 `py_eval`（旧 supervisor）时替换 managed supervisor；RPC 超时且 13337 仍在听视为忙，不杀。每次 `open.ps1` 持有独立的 opening lease，任一打开操作仍在进行时 watchdog 不得 `-Force`
+    +   - **死锁例外**：`tools/list` **连续失败超过 3 分钟**（按 last-healthy 时间戳，不是进程创建时间），且没有有效的 opening lease、不是 GUI 占端口时，才 `-Force` 替换 supervisor，仍不杀 `ida.exe`
+        - **兜底**：`open.ps1` 检测到旧库被锁自动复制到 Temp 并加 GUID 前缀
+     
+     8. **带自动分析打开看起来像卡死**
+    @@ -97,7 +97,7 @@
+     - 优先用 IDA 自带 `Python314\python.exe -m ida_pro_mcp.idalib_supervisor`
+     - 默认先探测 `http://127.0.0.1:13337/mcp`，健康则输出 `OK:<n>:reuse` 并退出
+     - 13337 在听但 `tools/list` 超时 → `WARN:busy` / `OK:busy:reuse`，**不杀**（开库或 GUI 占用时无法回包）
+    -- `tools/list` **连续失败超过 3 分钟**（last-healthy 时间戳）且无 `opening.lock` → 视为死锁，输出 `INFO:deadlock` 并 `-Force` 替换 supervisor。进行中的 `idb_open` 和 GUI 不会走这条路径
+    +- `tools/list` **连续失败超过 3 分钟**（last-healthy 时间戳）且无有效的 opening lease → 视为死锁，输出 `INFO:deadlock` 并 `-Force` 替换 supervisor。进行中的 `idb_open` 和 GUI 不会走这条路径；并行打开时，先完成的操作只释放自己的 lease
+     - 仅在端口无人监听、缺 `py_eval`、或上述死锁时替换 managed supervisor；**永不杀 `ida.exe`，不用 `taskkill /T`**
+     - GUI 占用 13337 时输出 `WARN:gui_busy` 并退出，不另起 supervisor
+     - 成功输出 `OK:<工具数>`（当前约 66），失败输出 `ERR:timeout`
+    ~ ida-reverse/scripts/IdaOpenHelpers.ps1
+      (二进制文件或无法解码，仅标记为已修改)
+    ~ ida-reverse/scripts/open.ps1
+      (二进制文件或无法解码，仅标记为已修改)
+    ~ ops/evidence-finding-path.md
+    --- a/ops/evidence-finding-path.md
+    +++ b/ops/evidence-finding-path.md
+    @@ -60,6 +60,12 @@
+     ```
+     
+     **MUST**：`evidence_ids` 非空；`status=validated` 时 confidence 不得为 low（除非标注 residual risk）。
+    +
+    +### Evidence 合并的写入失败
+    +
+    +`skills/scripts/consolidate_evidence.py` 与 `consolidate-evidence.ps1` 会先在各目标文件的目录中暂存全部输出和原始备份，再发布 Finding 和 Evidence 状态。普通 I/O 失败会触发逆序恢复；原有文件的 UTF-8 BOM、行尾、POSIX 权限位和 Windows DACL 会保留。在 POSIX 系统中，如果暂存文件无法保持原有的用户和组归属，脚本会在发布前拒绝操作。只有全部发布成功后，Python 入口才输出成功消息。
+    +
+    +如果恢复本身也失败，错误会列出未恢复文件及保留原始字节的备份路径。先恢复这些 Evidence，再恢复报告；在 Evidence 尚未恢复时，新 Finding 会保留，避免留下悬空的 `superseded by` 引用。确认记录一致后再清理保留的备份。此恢复机制不提供多个写入进程之间的隔离，也不保证进程崩溃或断电时整个案例的原子性。
+     
+     ## 3. Path（攻击路径 / 调用路径 / 解题路径）
+     
+    ~ radare2/scripts/recon.sh
+    --- a/radare2/scripts/recon.sh
+    +++ b/radare2/scripts/recon.sh
+    @@ -29,6 +29,14 @@
+     
+     if [[ -z "$TARGET" ]]; then
+         echo "用法: $0 <target_file> [--strings-limit N] [--imports-limit N] [--analyze]"
+    +    exit 1
+    +fi
+    +
+    +# `sed -n "1,Np"` (used below to avoid the SIGPIPE issue) does not reject an
+    +# invalid N: N=0 still prints one line and a non-numeric N can produce garbage
+    +# with exit 0. Validate before any tool runs.
+    +if [[ ! "$IMPORTS_LIMIT" =~ ^[1-9][0-9]*$ || ! "$STRINGS_LIMIT" =~ ^[1-9][0-9]*$ ]]; then
+    +    echo "ERR: --imports-limit / --strings-limit 必须是正整数" >&2
+         exit 1
+     fi
+     
+    ~ scripts/case-init.ps1
+      (二进制文件或无法解码，仅标记为已修改)
+    ~ scripts/case-init.sh
+    --- a/scripts/case-init.sh
+    +++ b/scripts/case-init.sh
+    @@ -299,20 +299,29 @@
+     - skills/ops/IDENTITY.md
+     EOF
+     
+    -cat > "$CASE_ROOT/timeline.md" <<EOF
+    -# Timeline (append-only)
+    -
+    -## $created | lead | init
+    +timeline_action="init"
+    +timeline_delta="case_initialized"
+    +if [[ -f "$CASE_ROOT/timeline.md" ]]; then
+    +  timeline_action="scope-update"
+    +  timeline_delta="scope_updated"
+    +  timeline_summary="${timeline_summary/case directory created/case scope updated}"
+    +else
+    +  printf '# Timeline (append-only)\n' > "$CASE_ROOT/timeline.md"
+    +fi
+    +cat >> "$CASE_ROOT/timeline.md" <<EOF
+    +
+    +## $created | lead | $timeline_action
+     - action: case-init
+     - command_or_ref: skills/scripts/case-init.sh
+     - result_summary: $timeline_summary
+     - artifacts: [scope.md, workitems.md]
+     - evidence_ids: []
+    -- decision_delta: [case_initialized]
+    +- decision_delta: [$timeline_delta]
+     - carry_forward_refs: [scope.md]
+     - next: $timeline_next
+     EOF
+     
+    +if [[ ! -e "$CASE_ROOT/workitems.md" ]]; then
+     cat > "$CASE_ROOT/workitems.md" <<'EOF'
+     # Work Items
+     
+    @@ -333,6 +342,7 @@
+     - skills/ops/timeline-workitem.md
+     - skills/ops/evidence-finding-path.md
+     EOF
+    +fi
+     
+     if [[ "$ready" == true ]]; then
+       cat > "$CASE_ROOT/README.md" <<EOF
+    ~ scripts/consolidate-evidence.ps1
+      (二进制文件或无法解码，仅标记为已修改)
+    ~ scripts/consolidate_evidence.py
+    --- a/scripts/consolidate_evidence.py
+    +++ b/scripts/consolidate_evidence.py
+    @@ -1,16 +1,159 @@
+     import argparse
+    +import os
+     import re
+    +import shutil
+     import sys
+    +import tempfile
+     from datetime import datetime, timezone
+     from pathlib import Path
+     
+     
+     def mark_superseded(content, finding_id):
+    -    if re.search(r"(?m)^-\s*status:\s*.*$", content):
+    -        return re.sub(r"(?m)^-\s*status:\s*.*$", f"- status: superseded by {finding_id}", content)
+    -    if re.search(r"(?m)^---\s*$", content):
+    -        return re.sub(r"(?m)^---\s*$", f"---\n- status: superseded by {finding_id}", content, count=1)
+    -    return content.rstrip() + f"\n- status: superseded by {finding_id}\n"
+    +    newline = "\r\n" if "\r\n" in content else "\n"
+    +    if re.search(r"(?m)^-[ \t]*status:[^\r\n]*", content):
+    +        return re.sub(r"(?m)^-[ \t]*status:[^\r\n]*", f"- status: superseded by {finding_id}", content)
+    +    if re.search(r"(?m)^---[ \t]*(?=\r?$)", content):
+    +        return re.sub(r"(?m)^---[ \t]*(?=\r?$)", f"---{newline}- status: superseded by {finding_id}", content, count=1)
+    +    return content.rstrip() + f"{newline}- status: superseded by {finding_id}{newline}"
+    +
+    +
+    +def encode_record(content, original):
+    +    encoding = "utf-8-sig" if original is None or original.startswith(b"\xef\xbb\xbf") else "utf-8"
+    +    return content.encode(encoding)
+    +
+    +
+    +def copy_windows_dacl(source, destination):
+    +    """Protect an empty staging file before putting case content in it."""
+    +    import ctypes
+    +    from ctypes import wintypes
+    +
+    +    advapi = ctypes.WinDLL("advapi32", use_last_error=True)
+    +    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    +    pointer = ctypes.POINTER(wintypes.LPVOID)
+    +    get_security = advapi.GetNamedSecurityInfoW
+    +    get_security.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD] + [pointer] * 5
+    +    get_security.restype = wintypes.DWORD
+    +    get_control = advapi.GetSecurityDescriptorControl
+    +    get_control.argtypes = [wintypes.LPVOID, ctypes.POINTER(wintypes.WORD), ctypes.POINTER(wintypes.DWORD)]
+    +    get_control.restype = wintypes.BOOL
+    +    set_security = advapi.SetNamedSecurityInfoW
+    +    set_security.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD] + [wintypes.LPVOID] * 4
+    +    set_security.restype = wintypes.DWORD
+    +    local_free = kernel.LocalFree
+    +    local_free.argtypes = [wintypes.LPVOID]
+    +    local_free.restype = wintypes.LPVOID
+    +    descriptor, dacl = wintypes.LPVOID(), wintypes.LPVOID()
+    +    # SE_FILE_OBJECT = 1; request only the DACL, without owner/SACL privileges.
+    +    error = get_security(str(source), 1, 4, None, None, ctypes.byref(dacl), None, ctypes.byref(descriptor))
+    +    if error:
+    +        raise ctypes.WinError(error)
+    +    try:
+    +        control, revision = wintypes.WORD(), wintypes.DWORD()
+    +        if not get_control(descriptor, ctypes.byref(control), ctypes.byref(revision)):
+    +            raise ctypes.WinError(ctypes.get_last_error())
+    +        # Preserve SE_DACL_PROTECTED using the named-security API's flags.
+    +        protection = 0x80000000 if control.value & 0x1000 else 0x20000000
+    +        error = set_security(str(destination), 1, 4 | protection, None, None, dacl, None)
+    +        if error:
+    +            raise ctypes.WinError(error)
+    +    finally:
+    +        local_free(descriptor)
+    +
+    +
+    +def replace_record(source, destination, backup=None):
+    +    # ReplaceFile preserves the existing Windows destination's ACL. On POSIX,
+    +    # copy2 below preserves the mode before the atomic rename.
+    +    if os.name == "nt" and destination.exists():
+    +        import ctypes
+    +        from ctypes import wintypes
+    +
+    +        replace = ctypes.WinDLL("kernel32", use_last_error=True).ReplaceFileW
+    +        replace.argtypes = [wintypes.LPCWSTR, wintypes.LPCWSTR, wintypes.LPCWSTR,
+    +                            wintypes.DWORD, wintypes.LPVOID, wintypes.LPVOID]
+    +        replace.restype = wintypes.BOOL
+    +        if not replace(str(destination), str(source), str(backup) if backup is not None else None, 0, None, None):
+    +            raise ctypes.WinError(ctypes.get_last_error())
+    +    else:
+    +        os.replace(source, destination)
+    +
+    +
+    +def publish_consolidation(records):
+    +    """Publish report first; recover caught I/O failures, not process crashes."""
+    +    temporary = []
+    +    retained = set()
+    +    attempted = []
+    +    publication_handled = False
+    +
+    +    def retain_backup(backup):
+    +        if backup is None:
+    +            return ""
+    +        retained.add(backup)
+    +        if backup.is_file():
+    +            return f"; original bytes retained at {backup}"
+    +        return f"; backup unavailable at {backup}, inspect the destination before retrying"
+    +
+    +    def stage(path, data):
+    +        descriptor, name = tempfile.mkstemp(prefix=f".{path.name}.consolidate-", dir=path.parent)
+    +        os.close(descriptor)
+    +        staged = Path(name)
+    +        temporary.append(staged)
+    +        if path.exists():
+    +            if os.name == "nt":
+    +                copy_windows_dacl(path, staged)
+    +                os.chmod(staged, path.stat().st_mode)
+    +            else:
+    +                original_stat, staged_stat = path.stat(), staged.stat()
+    +                if (original_stat.st_uid, original_stat.st_gid) != (staged_stat.st_uid, staged_stat.st_gid):
+    +                    raise OSError(f"Cannot safely preserve file ownership while staging {path}")
+    +                shutil.copy2(path, staged)
+    +        staged.write_bytes(data)
+    +        return staged
+    +
+    +    try:
+    +        prepared = []
+    +        for path, data, original in records:
+    +            pending = stage(path, data)
+    +            backup = stage(path, original) if original is not None else None
+    +            prepared.append((path, pending, backup))
+    +
+    +        try:
+    +            for record in prepared:
+    +                # Include a failed replacement in recovery: native APIs may
+    +                # report a metadata error after changing a destination.
+    +                attempted.append(record)
+    +                replace_record(record[1], record[0], record[2])
+    +            publication_handled = True
+    +        except OSError as error:
+    +            recovery_errors = []
+    +            report_path = records[0][0]
+    +            for path, pending, backup in reversed(attempted):
+    +                if path == report_path and recovery_errors:
+    +                    recovery_errors.append(f"Kept Finding in {path}; restore Evidence before restoring the report"
+    +                                           + retain_backup(backup))
+    +                    continue
+    +                try:
+    +                    if backup is None:
+    +                        path.unlink(missing_ok=True)
+    +                    else:
+    +                        replace_record(backup, path)
+    +                except OSError as recovery_error:
+    +                    recovery_errors.append(f"Could not restore {path}" + retain_backup(backup) + f": {recovery_error}")
+    +            detail = "; ".join(recovery_errors) if recovery_errors else "Original records restored."
+    +            publication_handled = True
+    +            raise OSError(f"Consolidation failed: {error}. {detail}") from error
+    +    finally:
+    +        if attempted and not publication_handled:
+    +            # Do not discard the only original copies on KeyboardInterrupt or
+    +            # another non-I/O exception; leave recovery to the caller.
+    +            for path, pending, backup in attempted:
+    +                if backup is not None:
+    +                    print(f"Warning: publication interrupted for {path}" + retain_backup(backup), file=sys.stderr)
+    +        for path in temporary:
+    +            if path not in retained:
+    +                try:
+    +                    path.unlink(missing_ok=True)
+    +                except OSError as cleanup_error:
+    +                    print(f"Warning: could not remove temporary file {path}: {cleanup_error}", file=sys.stderr)
+     
+     
+     def finding_block(finding_id, title, severity, status, confidence, location, ids, description, ts):
+    @@ -40,7 +183,7 @@
+         parser.add_argument("--location", default="see evidence_ids")
+         args = parser.parse_args()
+     
+    -    case_root = Path(args.case_root)
+    +    case_root = Path(args.case_root).resolve()
+         evidence_dir = case_root / "evidence"
+         report_dir = case_root / "report"
+     
+    @@ -53,6 +196,7 @@
+         ):
+             print("Error: expected plain E-... and F-... record IDs", file=sys.stderr)
+             return 1
+    +    originals = {}
+         contents = {}
+         for eid in ids:
+             f = evidence_dir / f"{eid}.md"
+    @@ -62,7 +206,8 @@
+             if f.is_symlink() or not f.resolve().is_relative_to(case_root.resolve()):
+                 print(f"Error: Evidence must be a case-local regular file: {f}", file=sys.stderr)
+                 return 1
+    -        contents[eid] = f.read_text(encoding="utf-8-sig")
+    +        originals[eid] = f.read_bytes()
+    +        contents[eid] = originals[eid].decode("utf-8-sig")
+     
+         heading = re.compile(r"(?m)^###\s+" + re.escape(args.finding_id) + r"(?=\s|$)")
+         for report in report_dir.rglob("*.md") if report_dir.is_dir() else []:
+    @@ -70,26 +215,33 @@
+                 print(f"Error: Finding already exists: {args.finding_id} in {report}", file=sys.stderr)
+                 return 1
+     
+    -    report_dir.mkdir(exist_ok=True)
+    -    for eid in ids:
+    -        f = evidence_dir / f"{eid}.md"
+    -        content = contents[eid]
+    -        f.write_text(mark_superseded(content, args.finding_id), encoding="utf-8-sig")
+    -        print(f"Marked {eid} as superseded")
+    -
+    -    report_file = report_dir / "report.md"
+    +    report_file = (report_dir / "report.md").resolve()
+         ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+         block = finding_block(
+             args.finding_id, args.title, args.severity, args.status,
+             args.confidence, args.location, ids, args.description, ts,
+         )
+         if report_file.exists():
+    -        content = report_file.read_text(encoding="utf-8-sig")
+    +        report_original = report_file.read_bytes()
+    +        content = report_original.decode("utf-8-sig")
+    +        newline = "\r\n" if "\r\n" in content else "\n"
+             if "## Findings" not in content:
+    -            content = content.rstrip() + "\n\n## Findings\n"
+    -        report_file.write_text(content.rstrip() + "\n\n" + block, encoding="utf-8-sig")
+    +            content = content.rstrip() + newline * 2 + "## Findings" + newline
+    +        report_content = content.rstrip() + newline * 2 + block.replace("\r\n", "\n").replace("\n", newline)
+         else:
+    -        report_file.write_text("# Case Report\n\n## Findings\n\n" + block, encoding="utf-8-sig")
+    +        report_original = None
+    +        report_content = "# Case Report\n\n## Findings\n\n" + block
+    +    records = [(report_file, encode_record(report_content, report_original), report_original)]
+    +    records.extend((evidence_dir / f"{eid}.md", encode_record(mark_superseded(contents[eid], args.finding_id),
+    +                                                           originals[eid]), originals[eid]) for eid in ids)
+    +    try:
+    +        report_dir.mkdir(exist_ok=True)
+    +        publish_consolidation(records)
+    +    except OSError as error:
+    +        print(f"Error: {error}", file=sys.stderr)
+    +        return 1
+    +    for eid in ids:
+    +        print(f"Marked {eid} as superseded")
+         print(f"Successfully consolidated {len(ids)} evidence items into {args.finding_id}")
+         return 0
+     
+    ~ scripts/refresh-tool-index.ps1
+      (二进制文件或无法解码，仅标记为已修改)
+    ~ scripts/refresh-tool-index.sh
+    --- a/scripts/refresh-tool-index.sh
+    +++ b/scripts/refresh-tool-index.sh
+    @@ -269,7 +269,7 @@
+     manifest_path, claude_config_path, codex_config_path, tool_records_path, out_path = sys.argv[1:6]
+     
+     try:
+    -    manifest = json.loads(pathlib.Path(manifest_path).read_text(encoding='utf-8'))
+    +    manifest = json.loads(pathlib.Path(manifest_path).read_text(encoding='utf-8-sig'))
+     except Exception:
+         manifest = {'capabilities': []}
+     capabilities = manifest.get('capabilities', [])
+    @@ -411,7 +411,9 @@
+     tools=[]
+     with open(records_path, encoding='utf-8') as f:
+         for line in f:
+    -        parts = line.rstrip('\n').split('\t', 7)
+    +        # Split on every tab: maxsplit=7 would fold extra separators into the
+    +        # last field and make a malformed 9-column record look valid.
+    +        parts = line.rstrip('\n').split('\t')
+             if len(parts) != 8:
+                 print('WARN: skipping malformed tool-index record: %r' % line[:80], file=sys.stderr)
+                 continue
+    ~ scripts/test-bash-workflow.sh
+    --- a/scripts/test-bash-workflow.sh
+    +++ b/scripts/test-bash-workflow.sh
+    @@ -75,5 +75,37 @@
+         exit 1
+     fi
+     
+    -echo "TOTAL=5 PASS=5 FAIL=0"
+    +# Test 6: reinitializing a case updates scope without erasing its work history.
+    +echo "[Test 6] case-init.sh preserves existing progress"
+    +case_root="$SCRATCH/work/test-bash-01"
+    +printf '\n## Prior analysis\n- evidence_ids: [E-001]\n' >> "$case_root/timeline.md"
+    +printf '\n| WI-002 | Retain completed analysis | cre | sample | binary | done | E-001 | |\n' >> "$case_root/workitems.md"
+    +printf 'immutable evidence\n' > "$case_root/evidence/E-001.md"
+    +cp "$case_root/timeline.md" "$SCRATCH/timeline-before.md"
+    +cp "$case_root/workitems.md" "$SCRATCH/workitems-before.md"
+    +bash "$SCRIPT_DIR/case-init.sh" --hint "authorized web review" \
+    +  --case-name "test-bash-01" --project-root "$SCRATCH" \
+    +  --auth-granted --target-url "https://changed.example.test/" \
+    +  --network-profile "authorized_target_only" > /dev/null
+    +if ! cmp -s "$case_root/workitems.md" "$SCRATCH/workitems-before.md"; then
+    +    echo "FAIL: case-init replaced existing work items"
+    +    exit 1
+    +fi
+    +old_bytes="$(wc -c < "$SCRATCH/timeline-before.md" | tr -d '[:space:]')"
+    +head -c "$old_bytes" "$case_root/timeline.md" > "$SCRATCH/timeline-prefix.md"
+    +if ! cmp -s "$SCRATCH/timeline-prefix.md" "$SCRATCH/timeline-before.md"; then
+    +    echo "FAIL: case-init rewrote existing timeline bytes"
+    +    exit 1
+    +fi
+    +if ! grep -Fq -- '- decision_delta: [scope_updated]' "$case_root/timeline.md"; then
+    +    echo "FAIL: case-init did not append a scope update event"
+    +    exit 1
+    +fi
+    +if ! grep -Fq 'https://changed.example.test/' "$case_root/scope.md" || \
+    +   ! grep -Fxq 'immutable evidence' "$case_root/evidence/E-001.md"; then
+    +    echo "FAIL: case-init did not update scope while retaining evidence"
+    +    exit 1
+    +fi
+    +
+    +echo "TOTAL=6 PASS=6 FAIL=0"
+     echo "=== All Bash Workflow Tests Passed ==="
+    ~ scripts/test-p0-friction.ps1
+      (二进制文件或无法解码，仅标记为已修改)
+    ~ scripts/test-parse-contracts.ps1
+      (二进制文件或无法解码，仅标记为已修改)
+    ~ scripts/verify-doc-links.py
+    --- a/scripts/verify-doc-links.py
+    +++ b/scripts/verify-doc-links.py
+    @@ -64,15 +64,28 @@
+             if in_fence:
+                 continue
+             for m in LINK.finditer(INLINE_CODE.sub("", line)):
+    -            raw = m.group(1).strip().strip("<>")
+    +            raw = m.group(1).strip()
+                 if not raw:
+                     continue
+    -            target = raw.split()[0].split("#")[0].split("?")[0]
+    +            # CommonMark permits spaces inside <...> angle-bracket link targets;
+    +            # take the whole inner span instead of splitting on whitespace.
+    +            if raw.startswith("<") and raw.endswith(">"):
+    +                target = raw[1:-1].split("#")[0].split("?")[0]
+    +            else:
+    +                target = raw.strip("<>").split()[0].split("#")[0].split("?")[0]
+                 if not target:
+                     continue
+                 if target.lower().startswith(SKIP_PREFIX):
+                     continue
+    -            if "tool-index" in target or SKIP_CHARS & set(target):
+    +            if "tool-index" in target:
+    +                continue
+    +            # Skip obvious non-link placeholders (template vars, inline code, pipes),
+    +            # but still validate anything that looks like a file path (has a separator
+    +            # or a file extension) even if it contains one of those characters, so a
+    +            # broken path like docs/missing$.md is not silently skipped.
+    +            if SKIP_CHARS & set(target) and not (
+    +                "/" in target or re.search(r"\.\w{1,6}$", target)
+    +            ):
+                     continue
+                 yield lineno, target
+     
+    ~ scripts/verify-repository-security.py
+    --- a/scripts/verify-repository-security.py
+    +++ b/scripts/verify-repository-security.py
+    @@ -21,7 +21,8 @@
+             "2db75c40782f5e8ba1fc278a5574bab070adccb2d21ca5a6e5ed840888448046",
+     }
+     EXECUTABLE_SUFFIXES = {
+    -    ".ps1", ".sh", ".py", ".js", ".mjs", ".cjs", ".java", ".bat", ".cmd"
+    +    ".ps1", ".sh", ".py", ".js", ".mjs", ".cjs", ".java", ".bat", ".cmd",
+    +    ".gradle"
+     }
+     BINARY_SUFFIXES = {
+         ".exe", ".dll", ".so", ".dylib", ".sys", ".jar", ".zip", ".7z",
+    @@ -40,6 +41,14 @@
+         "database-drop": re.compile(r"\bDROP\s+(?:DATABASE|TABLE)\b", re.I),
+         "tcp-client-health-probe": re.compile(r"System\.Net\.Sockets\.TCPClient", re.I),
+         "dev-tcp-port-probe": re.compile(r"/dev/tcp/"),
+    +    # JVM/Groovy command-execution sinks (reachable in .gradle build scripts
+    +    # and .java sources). The Groovy form requires a string/list-literal
+    +    # receiver so Python/JDBC cursor.execute(...) and a $commandLine variable
+    +    # do not match.
+    +    "groovy-command-execute": re.compile(r"""["'\]]\s*\.execute\s*\("""),
+    +    "jvm-runtime-exec": re.compile(r"Runtime\s*\.\s*getRuntime\s*\(\s*\)\s*\.\s*exec"),
+    +    "jvm-process-builder": re.compile(r"\bnew\s+ProcessBuilder\b"),
+    +    "gradle-exec-task": re.compile(r"(?m)(?:^|\s)exec\s*\{"),
+     }
+     ACTION_USE = re.compile(r"^\s*-?\s*uses:\s*([^\s#]+)", re.M)
+     FULL_SHA = re.compile(r"^[0-9a-f]{40}$")
+  已同步本地内容: 新增 10 / 更新 28 / 删除 0 -> /home/runner/work/opencode-skills-hub/opencode-skills-hub/zhaoxuya520-reverse-skill
 
 ============================================================
 [jailbreaks] 开始更新 (https://github.com/togg53192-cmd/jailbreaks)
